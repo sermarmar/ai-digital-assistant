@@ -2,7 +2,7 @@
 
 Graba desde el navegador el audio de una videollamada (o de cualquier pestaña), lo transcribe con Whisper en tu ordenador y genera con Claude:
 
-- un resumen con decisiones, tareas (con responsable) y temas,
+- un resumen con decisiones, tareas (con responsable, fecha límite y prioridad), temas, bloqueos y riesgos,
 - un esquema en forma de mapa mental, que puedes editar y descargar.
 
 Todo corre en local, sin Docker. El audio no sale de tu ordenador y se borra en cuanto se transcribe. La transcripción sí se guarda en una base de datos SQLite local (`data/reuniones.db`) y se envía a Claude para generar el resumen.
@@ -117,6 +117,7 @@ Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por
 
 1. Pulsa **Nueva reunión**.
 2. Informa a los participantes de que vas a grabar y marca la casilla de consentimiento (lo exige el RGPD).
+   Si la reunión sigue a otra (la daily de un proyecto, por ejemplo), escribe en **Serie** el mismo nombre que usaste la otra vez; la app te sugiere las series que ya existen. El resumen contará qué ha avanzado, qué se ha retrasado y qué se repite desde la última reunión de esa serie.
 3. Deja marcado **Grabar también mi micrófono** si quieres que salga tu voz: lo que se comparte solo trae la voz de los demás.
 4. Pulsa **Empezar a grabar** y elige qué compartir:
 
@@ -141,11 +142,21 @@ Mientras se transcribe, `api` guarda el archivo en `data/uploads` y `stt` hace o
 
 La reunión pasa por **Transcribiendo** (Whisper) y **Resumiendo** (Claude) hasta quedar **Lista**. La página se actualiza sola, y puedes cerrarla mientras tanto porque el procesado sigue en `api`. Cuando termina verás:
 
-- **Resumen**, decisiones, tareas y temas.
-- **Esquema**: si Mermaid no puede dibujarlo, la app pide a Claude que lo corrija (hasta dos veces). Con **Editar** puedes cambiar el código y ver el resultado mientras escribes.
+- **La reunión en 10 segundos**: una frase, tres palabras clave, el semáforo (todo bien, atención o bloqueado) y la reunión en números (duración, decisiones, tareas y bloqueos). Si duró 15 minutos o más y salió como mucho una decisión y dos tareas, te avisa de que **podría haber sido un correo**.
+- **Resumen** en 3 líneas, con **Leer entero** si es más largo. Puedes cambiarle el tono: **Serio** (el de siempre), **Breve** o **Con humor**. Los dos últimos los escribe Claude la primera vez que los eliges (el breve, Haiku; el de humor, Sonnet, porque con Haiku salía con poca gracia) y quedan guardados, así que no se vuelven a gastar.
+- **Lo que te toca a ti**: elige tu nombre en **Soy** y verás primero solo tus tareas; las del resto, si las pides. La app recuerda tu nombre en el navegador.
+- **Tarjetas** que se deslizan en horizontal, una por tarea (prioridad, responsable o "Sin responsable", fecha límite y contexto) y otra por decisión (por qué, qué se descartó y quién decidió). Cada tarea se puede **marcar como hecha**.
+- **Momentos clave** en una línea de tiempo. Al pulsar uno, o el minuto de una tarea o de un tema, se abre la transcripción en ese punto.
+- Cerrado hasta que lo abras: **bloqueos, riesgos y temas abiertos**, **cambios desde la reunión anterior** (si tiene serie) y **temas con el tiempo dedicado** a cada uno.
+- **Esquema**: un mapa mental con los temas, las decisiones y las tareas. Para que se lea bien, salen como mucho 5 ramas de la raíz, 4 hijos por nodo y 3 niveles; lo que sobra se resume en "y N más". Las tareas van agrupadas por responsable, con su fecha límite y un color por persona (como mucho 3 personas con color; las demás, en "y N personas más") y "Sin responsable" en gris, con una leyenda debajo. Si Mermaid no puede dibujarlo, la app pide a Claude que lo corrija (hasta dos veces). Con **Editar** puedes cambiar el código y ver el resultado mientras escribes.
 - **Transcripción** con marcas de tiempo.
 - **Descargas** en Markdown, JSON, SVG y PNG.
 - **Eliminar reunión**, que borra la transcripción, el resumen y el diagrama.
+
+### Seguimiento de tareas
+
+- **Tareas pendientes**, en la barra lateral: las de todas las reuniones, con un aviso suave para las que llevan más de 2 semanas sin moverse. Puedes ver solo las tuyas (las de tu nombre en **Soy**) y marcarlas como hechas desde ahí.
+- Al preparar una reunión nueva, si escribes en **Serie** el nombre de una que ya existe, verás **lo que quedó pendiente la última vez** y podrás marcar lo que ya esté hecho.
 
 ## Suscripción o API
 

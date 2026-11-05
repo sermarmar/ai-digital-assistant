@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react';
 import { MeetingList } from './components/meeting-list';
 import { MeetingPage } from './components/meeting-page';
 import { NewMeetingPage } from './components/new-meeting-page';
+import { PendingTasksLink } from './components/pending-tasks-link';
+import { PendingTasksPage } from './components/pending-tasks-page';
 import { goTo, useRoute } from './routing';
 
 export function App() {
@@ -27,6 +29,9 @@ export function App() {
             Nueva reunión
           </button>
         </div>
+        <div className="px-2 pb-4">
+          <PendingTasksLink selected={route.page === 'pending'} refreshKey={refreshKey} disabled={recording} />
+        </div>
         <h2 className="px-4 pb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">Historial</h2>
         <nav className="flex-1 overflow-y-auto pb-4">
           <MeetingList
@@ -40,6 +45,8 @@ export function App() {
       <main className="flex-1 overflow-y-auto">
         {route.page === 'meeting' ? (
           <MeetingPage key={route.meetingId} meetingId={route.meetingId} onMeetingsChanged={refreshMeetings} />
+        ) : route.page === 'pending' ? (
+          <PendingTasksPage onTasksChanged={refreshMeetings} />
         ) : (
           <NewMeetingPage onMeetingsChanged={refreshMeetings} onRecordingChange={setRecording} />
         )}

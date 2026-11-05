@@ -12,6 +12,20 @@ export class MeetingNotResumableError extends Error {
   }
 }
 
+export class TaskNotFoundError extends Error {
+  constructor(public readonly taskId: string) {
+    super(`No existe la tarea ${taskId}`);
+    this.name = 'TaskNotFoundError';
+  }
+}
+
+export class SummaryNotReadyError extends Error {
+  constructor() {
+    super('Esta reunión todavía no tiene resumen.');
+    this.name = 'SummaryNotReadyError';
+  }
+}
+
 export class EmptyAudioError extends Error {
   constructor() {
     super('El archivo de audio está vacío.');

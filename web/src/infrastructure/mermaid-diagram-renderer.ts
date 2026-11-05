@@ -1,5 +1,6 @@
 import type { Mermaid } from 'mermaid';
 import type { DiagramRenderer } from '../application/ports/diagram-renderer';
+import { responsibleColorsCss } from '../application/responsible-colors';
 
 const PNG_SCALE = 2;
 
@@ -13,6 +14,8 @@ function loadMermaid(): Promise<Mermaid> {
       theme: 'default',
       // Etiquetas como texto SVG y no como HTML: con HTML no se puede pasar a PNG
       htmlLabels: false,
+      // Colores de los responsables; van dentro del SVG, así que también salen al exportar
+      themeCSS: responsibleColorsCss(),
     });
     return mermaid;
   });

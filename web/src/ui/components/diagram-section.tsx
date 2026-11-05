@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PreparedDiagram } from '../../application/use-cases/prepare-diagram';
 import type { RenderedDiagram } from '../../application/use-cases/render-diagram';
+import { diagramLegend } from '../../application/responsible-colors';
 import type { Diagram } from '../../domain/meeting';
 import { errorMessage } from '../errors';
 import { useServices } from '../services';
@@ -94,7 +95,12 @@ export function DiagramSection({ meetingId, diagram, onDiagramChanged }: Diagram
         </p>
       )}
 
-      {!editing && prepared?.ok && <SvgView svg={prepared.svg} />}
+      {!editing && prepared?.ok && (
+        <>
+          <SvgView svg={prepared.svg} />
+          <Legend mermaidCode={prepared.mermaidCode} />
+        </>
+      )}
 
       {!editing && prepared && !prepared.ok && (
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -142,6 +148,27 @@ export function DiagramSection({ meetingId, diagram, onDiagramChanged }: Diagram
         </div>
       )}
     </section>
+  );
+}
+
+// De quién es cada color de la rama de tareas. Sale del propio código, así que si se edita a mano
+// la leyenda sigue lo que se ve.
+function Legend({ mermaidCode }: { mermaidCode: string }) {
+  const entries = diagramLegend(mermaidCode);
+  if (entries.length === 0) return null;
+  return (
+    <ul aria-label="Leyenda de responsables" className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+      {entries.map(({ name, color }) => (
+        <li key={`${color.className}-${name}`} className="flex items-center gap-1.5 text-slate-700">
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-sm border-2"
+            style={{ backgroundColor: color.fill, borderColor: color.stroke }}
+          />
+          {name}
+        </li>
+      ))}
+    </ul>
   );
 }
 

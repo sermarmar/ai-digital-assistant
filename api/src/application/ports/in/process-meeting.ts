@@ -3,6 +3,8 @@ import type { Meeting } from '../../../domain/meeting.js';
 
 export interface ProcessMeetingInput {
   title?: string;
+  /** Serie a la que pertenece (ver Meeting.series). */
+  series?: string;
   audio: AudioUpload;
 }
 

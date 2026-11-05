@@ -1,12 +1,27 @@
 import type { MeetingGateway } from '../application/ports/meeting-gateway';
-import type { Diagram, Meeting, MeetingDetail } from '../domain/meeting';
+import type {
+  Diagram,
+  Meeting,
+  MeetingDetail,
+  PendingTask,
+  RewrittenTone,
+  Summary,
+  Task,
+  TaskStatus,
+} from '../domain/meeting';
 
 // En desarrollo, Vite redirige /api al servicio api (ver vite.config.ts)
 const API_BASE = '/api';
 
 // En JSON las fechas llegan como texto
 type MeetingJson = Omit<Meeting, 'createdAt'> & { createdAt: string };
-type MeetingDetailJson = Omit<MeetingDetail, 'createdAt'> & { createdAt: string };
+type TaskJson = Omit<Task, 'updatedAt'> & { updatedAt: string };
+type SummaryJson = Omit<Summary, 'tareas'> & { tareas: TaskJson[] };
+type MeetingDetailJson = Omit<MeetingDetail, 'createdAt' | 'summary'> & {
+  createdAt: string;
+  summary: SummaryJson | null;
+};
+type PendingTaskJson = TaskJson & { meeting: Omit<PendingTask['meeting'], 'createdAt'> & { createdAt: string } };
 
 export class HttpMeetingGateway implements MeetingGateway {
   async list(): Promise<Meeting[]> {
@@ -15,12 +30,18 @@ export class HttpMeetingGateway implements MeetingGateway {
   }
 
   async get(meetingId: string): Promise<MeetingDetail> {
-    return withDate(await request<MeetingDetailJson>(`/meetings/${meetingId}`));
+    const json = await request<MeetingDetailJson>(`/meetings/${meetingId}`);
+    return {
+      ...withDate(json),
+      summary: json.summary && { ...json.summary, tareas: json.summary.tareas.map(withUpdatedAt) },
+    };
   }
 
-  async upload(title: string, audio: Blob, filename: string): Promise<Meeting> {
+  async upload(title: string, series: string, audio: Blob, filename: string): Promise<Meeting> {
+    // El título y la serie van antes que el audio: api los necesita antes de que llegue el archivo
     const form = new FormData();
     form.append('title', title);
+    if (series) form.append('series', series);
     form.append('audio', audio, filename);
     return withDate(await request<MeetingJson>('/meetings', { method: 'POST', body: form }));
   }
@@ -31,6 +52,20 @@ export class HttpMeetingGateway implements MeetingGateway {
 
   async delete(meetingId: string): Promise<void> {
     await request<void>(`/meetings/${meetingId}`, { method: 'DELETE' });
+  }
+
+  async rewriteSummary(meetingId: string, tone: RewrittenTone): Promise<string> {
+    const { text } = await request<{ text: string }>(`/meetings/${meetingId}/summary/tone`, jsonBody('POST', { tone }));
+    return text;
+  }
+
+  async listPendingTasks(): Promise<PendingTask[]> {
+    const tasks = await request<PendingTaskJson[]>('/tasks/pending');
+    return tasks.map((task) => ({ ...withUpdatedAt(task), meeting: withDate(task.meeting) }));
+  }
+
+  async updateTaskStatus(taskId: string, status: TaskStatus): Promise<void> {
+    await request<unknown>(`/tasks/${taskId}`, jsonBody('PATCH', { status }));
   }
 
   fixDiagram(meetingId: string, mermaidCode: string, parseError: string): Promise<Diagram> {
@@ -62,4 +97,8 @@ function jsonBody(method: string, body: unknown): RequestInit {
 
 function withDate<T extends { createdAt: string }>(json: T): Omit<T, 'createdAt'> & { createdAt: Date } {
   return { ...json, createdAt: new Date(json.createdAt) };
+}
+
+function withUpdatedAt<T extends { updatedAt: string }>(json: T): Omit<T, 'updatedAt'> & { updatedAt: Date } {
+  return { ...json, updatedAt: new Date(json.updatedAt) };
 }

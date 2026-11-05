@@ -104,9 +104,11 @@ Convenciones:
 
 ## Modelo de datos inicial (propuesta)
 
-- `meetings`: id (uuid), título, fecha de creación, duración en segundos, idioma, estado (`transcribiendo`, `resumiendo`, `listo`, `error`).
+- `meetings`: id (uuid), título, serie (opcional; agrupa las reuniones que van seguidas para comparar con la anterior), fecha de creación, duración en segundos, idioma, estado (`transcribiendo`, `resumiendo`, `listo`, `error`).
 - `transcripts`: id, meeting_id, texto completo, segmentos con timestamps (JSON).
-- `summaries`: id, meeting_id, resumen, decisiones (JSON), tareas (JSON con `descripcion` y `responsable`), temas (JSON), modelo usado.
+- `summaries`: id, meeting_id, titular (la frase de 10 segundos), palabras clave, semáforo (`verde`, `amarillo`, `rojo` y motivo), resumen, decisiones (JSON con qué, por qué, alternativas descartadas y quién decide), temas (JSON con nombre y minutos), temas abiertos, bloqueos, riesgos, momentos clave, cambios respecto a la reunión anterior de la serie, el resumen en los tonos `breve` y `humor` que ya se han pedido (JSON; el tono `serio` es el resumen), modelo usado. Los resúmenes anteriores a la migración 0001 tienen titular, semáforo y cambios a null.
+- `tasks`: una fila por tarea (descripción, responsable o null, fecha límite, prioridad `alta`/`media`/`baja`, contexto, minuto, estado `pendiente`/`hecha` y fecha del último cambio), para poder seguirlas entre reuniones.
+- Los minutos que devuelve Claude van como `m:ss` desde el inicio (`75:04` en reuniones de más de una hora), porque así se le pasa la transcripción. "La reunión en números" se calcula en la web a partir del resumen, no la genera Claude.
 - `diagrams`: id, meeting_id, tipo (`mindmap`, `flowchart`, `timeline`), código Mermaid.
 
 Borrar una reunión debe borrar en cascada todo lo asociado. Ofrecer en la interfaz un botón de "eliminar reunión".
@@ -176,6 +178,8 @@ Costes y límites exactos: consultar `https://docs.claude.com` antes de fijar pr
 ### Esquema o diagrama
 
 - Pedir a Claude que genere el diagrama como **código Mermaid** (`mindmap`, `flowchart` o `timeline`) a partir del resumen, no de la transcripción completa.
+- En el `mindmap`, Claude dibuja la raíz, los temas y las decisiones. La rama de tareas la construye `api/src/domain/mindmap.ts` a partir de los datos (agrupadas por responsable, con fecha límite y "Sin responsable" al final), y después recorta el mapa a 5 ramas en la raíz, 4 hijos por nodo y 3 niveles.
+- Colores por responsable: cada persona lleva una clase (`resp-0`, `resp-1`, `resp-2` o `resp-sin`) y el nodo con su nombre, además, `persona`. En un `mindmap`, Mermaid solo acepta las clases en una línea aparte debajo del nodo (`:::resp-0 persona`). La web las pinta con `themeCSS` y saca la leyenda del propio código (`web/src/application/responsible-colors.ts`). Solo 3 personas con color, porque más colores ya no se distinguen bien.
 - Devolver solo el código Mermaid, sin texto alrededor ni bloques markdown.
 - En el frontend, validar con `mermaid.parse()`. Si falla, reenviar a Claude el código y el mensaje de error para que lo corrija, con un máximo de 2 reintentos. Si sigue fallando, mostrar el resumen sin diagrama y un aviso.
 - Render con `mermaid.js`, edición del texto por el usuario y exportación a SVG y PNG.

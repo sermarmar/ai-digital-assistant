@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import type { Meeting } from '../../domain/meeting';
+import { useEffect, useState } from 'react';
+import { seriesNames, type Meeting } from '../../domain/meeting';
 import { goTo } from '../routing';
 import { useServices } from '../services';
 import { FileUploadForm } from './file-upload-form';
+import { LastPendingReminder } from './last-pending-reminder';
 import { Recorder } from './recorder';
 
 interface NewMeetingPageProps {
@@ -11,9 +12,25 @@ interface NewMeetingPageProps {
 }
 
 export function NewMeetingPage({ onMeetingsChanged, onRecordingChange }: NewMeetingPageProps) {
-  const { startRecording } = useServices();
+  const { startRecording, listMeetings } = useServices();
   const [consent, setConsent] = useState(false);
+  const [series, setSeries] = useState('');
+  const [knownSeries, setKnownSeries] = useState<string[]>([]);
   const supported = startRecording.isSupported();
+
+  // Solo sirve para sugerir las series que ya existen: si falla, el campo se usa igual
+  useEffect(() => {
+    let cancelled = false;
+    listMeetings
+      .execute()
+      .then((meetings) => {
+        if (!cancelled) setKnownSeries(seriesNames(meetings));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [listMeetings]);
 
   function handleUploaded(meeting: Meeting) {
     onMeetingsChanged();
@@ -55,10 +72,40 @@ export function NewMeetingPage({ onMeetingsChanged, onRecordingChange }: NewMeet
         </label>
       </section>
 
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <label htmlFor="series" className="font-medium text-slate-900">
+          Serie <span className="font-normal text-slate-500">(opcional)</span>
+        </label>
+        <p className="mt-1 text-sm text-slate-600">
+          Pon el mismo nombre a las reuniones que van seguidas (un proyecto, una daily…). El resumen contará qué ha
+          avanzado, qué se ha retrasado y qué se repite desde la anterior.
+        </p>
+        <input
+          id="series"
+          type="text"
+          list="known-series"
+          placeholder="Por ejemplo: Daily de pagos"
+          value={series}
+          onChange={(event) => setSeries(event.target.value)}
+          className="mt-3 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        />
+        <datalist id="known-series">
+          {knownSeries.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+        <LastPendingReminder series={series} knownSeries={knownSeries} onTasksChanged={onMeetingsChanged} />
+      </section>
+
       {supported && (
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h3 className="font-medium text-slate-900">Grabar</h3>
-          <Recorder enabled={consent} onUploaded={handleUploaded} onRecordingChange={onRecordingChange} />
+          <Recorder
+            enabled={consent}
+            series={series}
+            onUploaded={handleUploaded}
+            onRecordingChange={onRecordingChange}
+          />
           <details className="mt-5 text-sm text-slate-600">
             <summary className="cursor-pointer font-medium text-slate-700">¿Qué elegir al compartir?</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -81,7 +128,7 @@ export function NewMeetingPage({ onMeetingsChanged, onRecordingChange }: NewMeet
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h3 className="font-medium text-slate-900">O sube un archivo de audio o vídeo</h3>
-        <FileUploadForm enabled={consent} onUploaded={handleUploaded} />
+        <FileUploadForm enabled={consent} series={series} onUploaded={handleUploaded} />
       </section>
     </div>
   );

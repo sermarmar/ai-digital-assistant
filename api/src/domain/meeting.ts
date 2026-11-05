@@ -1,5 +1,5 @@
 import type { Diagram } from './diagram.js';
-import type { Summary } from './summary.js';
+import type { StoredSummary, TrackedTask } from './summary.js';
 import type { Transcript } from './transcript.js';
 
 export const MEETING_STATUSES = ['transcribiendo', 'resumiendo', 'listo', 'error'] as const;
@@ -8,6 +8,11 @@ export type MeetingStatus = (typeof MEETING_STATUSES)[number];
 export interface Meeting {
   id: string;
   title: string;
+  /**
+   * Nombre que comparten las reuniones que van seguidas (un proyecto, una daily...).
+   * Si la hay, el resumen se compara con la reunión anterior de la misma serie.
+   */
+  series: string | null;
   createdAt: Date;
   durationSeconds: number | null;
   language: string;
@@ -20,8 +25,13 @@ export interface Meeting {
 // Cada parte es null mientras no se haya generado (o si falló).
 export interface MeetingDetail extends Meeting {
   transcript: Transcript | null;
-  summary: Summary | null;
+  summary: StoredSummary | null;
   diagram: Diagram | null;
+}
+
+/** Una tarea pendiente junto con la reunión de la que salió. */
+export interface PendingTask extends TrackedTask {
+  meeting: Pick<Meeting, 'id' | 'title' | 'series' | 'createdAt'>;
 }
 
 /**

@@ -19,7 +19,7 @@ export class ProcessMeeting implements ProcessMeetingUseCase {
     private readonly logger: Logger,
   ) {}
 
-  async execute({ title, audio: upload }: ProcessMeetingInput): Promise<Meeting> {
+  async execute({ title, series, audio: upload }: ProcessMeetingInput): Promise<Meeting> {
     // Se guarda antes de crear la reunión: si la subida falla, no queda una reunión a medias
     const audio = await this.audioStore.save(upload);
     if (audio.content.size === 0) {
@@ -27,16 +27,18 @@ export class ProcessMeeting implements ProcessMeetingUseCase {
       throw new EmptyAudioError();
     }
 
-    const meeting = await this.meetings.create(title?.trim() || DEFAULT_TITLE).catch(async (error: unknown) => {
-      await this.discardAudio(audio);
-      throw error;
-    });
+    const meeting = await this.meetings
+      .create({ title: title?.trim() || DEFAULT_TITLE, series: series?.trim() || null })
+      .catch(async (error: unknown) => {
+        await this.discardAudio(audio);
+        throw error;
+      });
     // Sin await a propósito: la petición HTTP responde ya y el trabajo sigue en segundo plano
-    void this.process(meeting.id, audio);
+    void this.process(meeting, audio);
     return meeting;
   }
 
-  private async process(meetingId: string, audio: AudioFile): Promise<void> {
+  private async process(meeting: Meeting, audio: AudioFile): Promise<void> {
     try {
       // El audio solo hace falta para transcribir: se borra en cuanto acaba, vaya bien o mal
       const { transcript, language, durationSeconds } = await this.transcriber
@@ -44,16 +46,13 @@ export class ProcessMeeting implements ProcessMeetingUseCase {
         .finally(() => this.discardAudio(audio));
       if (!transcript.text.trim()) throw new NoSpeechDetectedError();
       // Con la transcripción guardada, si algo falla a partir de aquí se puede continuar (ResumeMeeting)
-      await this.meetings.saveTranscript(meetingId, transcript);
-      await this.meetings.update(meetingId, {
-        status: 'resumiendo',
-        language,
-        durationSeconds: Math.round(durationSeconds),
-      });
+      await this.meetings.saveTranscript(meeting.id, transcript);
+      const changes = { status: 'resumiendo', language, durationSeconds: Math.round(durationSeconds) } as const;
+      await this.meetings.update(meeting.id, changes);
 
-      await this.analyzer.analyze(meetingId, transcript.text, language, null);
+      await this.analyzer.analyze({ ...meeting, ...changes }, transcript, null);
     } catch (error) {
-      await this.analyzer.markFailed(meetingId, error);
+      await this.analyzer.markFailed(meeting.id, error);
     }
   }
 

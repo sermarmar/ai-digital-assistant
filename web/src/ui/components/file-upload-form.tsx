@@ -7,10 +7,12 @@ import { Spinner } from './spinner';
 
 interface FileUploadFormProps {
   enabled: boolean;
+  /** Serie de la reunión; puede ir vacía. */
+  series: string;
   onUploaded: (meeting: Meeting) => void;
 }
 
-export function FileUploadForm({ enabled, onUploaded }: FileUploadFormProps) {
+export function FileUploadForm({ enabled, series, onUploaded }: FileUploadFormProps) {
   const { uploadMeeting } = useServices();
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
@@ -24,7 +26,7 @@ export function FileUploadForm({ enabled, onUploaded }: FileUploadFormProps) {
     setUploading(true);
     try {
       const fallbackTitle = file.name.replace(/\.[^.]+$/, '');
-      onUploaded(await uploadMeeting.execute(title || fallbackTitle, file, file.name));
+      onUploaded(await uploadMeeting.execute(title || fallbackTitle, series, file, file.name));
     } catch (uploadError) {
       setError(errorMessage(uploadError));
       setUploading(false);

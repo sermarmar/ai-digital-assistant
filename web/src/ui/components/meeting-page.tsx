@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { formatDate, formatDuration } from '../../application/format';
 import type { ExportFormat } from '../../application/use-cases/export-meeting';
-import { canResume, isProcessing, type MeetingDetail } from '../../domain/meeting';
+import { canResume, isProcessing, type MeetingDetail, type Task } from '../../domain/meeting';
 import { errorMessage } from '../errors';
 import { goTo } from '../routing';
 import { useServices } from '../services';
+import { DecisionCards } from './decision-cards';
 import { DiagramSection } from './diagram-section';
+import { KeyMomentsTimeline } from './key-moments-timeline';
+import { MeetingHeadline } from './meeting-headline';
 import { Spinner } from './spinner';
 import { StatusBadge } from './status-badge';
+import { SummaryDetails } from './summary-details';
 import { SummarySection } from './summary-section';
-import { TranscriptSection } from './transcript-section';
+import { TaskCards } from './task-cards';
+import { TranscriptSection, type TranscriptFocus } from './transcript-section';
 
 const POLL_MS = 3000;
 
@@ -19,13 +24,19 @@ interface MeetingPageProps {
 }
 
 export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) {
-  const { getMeeting, deleteMeeting, resumeMeeting, exportMeeting } = useServices();
+  const { getMeeting, deleteMeeting, resumeMeeting, exportMeeting, setTaskStatus } = useServices();
   const [meeting, setMeeting] = useState<MeetingDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [resuming, setResuming] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  const [transcriptFocus, setTranscriptFocus] = useState<TranscriptFocus | null>(null);
+  const jumpToTranscript = useCallback(
+    (seconds: number) =>
+      setTranscriptFocus((previous) => ({ seconds, requestId: (previous?.requestId ?? 0) + 1 })),
+    [],
+  );
 
   // Carga la reunión y, mientras se está procesando, la vuelve a pedir cada pocos segundos
   useEffect(() => {
@@ -85,6 +96,18 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
     }
   }
 
+  // Al marcar una tarea se recarga la reunión, y también la barra lateral (cuenta las pendientes)
+  async function handleToggleDone(task: Task) {
+    setActionError(null);
+    try {
+      await setTaskStatus.execute(task.id, task.status === 'hecha' ? 'pendiente' : 'hecha');
+      reload();
+      onMeetingsChanged();
+    } catch (error) {
+      setActionError(errorMessage(error));
+    }
+  }
+
   async function handleExport(format: ExportFormat) {
     if (!meeting) return;
     setActionError(null);
@@ -107,6 +130,9 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
   }
 
   const ready = meeting.status === 'listo';
+  const { summary } = meeting;
+  // Los minutos solo se pueden pulsar si hay transcripción a la que saltar
+  const onJumpTo = meeting.transcript?.segments.length ? jumpToTranscript : undefined;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-8">
@@ -119,6 +145,7 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
           <p className="mt-1 text-sm text-slate-500">
             {formatDate(meeting.createdAt)}
             {meeting.durationSeconds !== null && ` · ${formatDuration(meeting.durationSeconds)}`}
+            {meeting.series && ` · Serie: ${meeting.series}`}
             {meeting.summary && ` · resumido con ${meeting.summary.model}`}
           </p>
         </div>
@@ -148,11 +175,25 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
       )}
       {actionError && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{actionError}</p>}
 
-      {meeting.summary && <SummarySection summary={meeting.summary} />}
+      {/* Por niveles: la reunión en 10 segundos, el resumen en 3 líneas, las tarjetas y, cerrado, el detalle */}
+      {summary && (
+        <>
+          <MeetingHeadline meeting={meeting} summary={summary} />
+          <SummarySection meetingId={meeting.id} summary={summary} />
+          <TaskCards tasks={summary.tareas} onJumpTo={onJumpTo} onToggleDone={handleToggleDone} />
+          <DecisionCards decisions={summary.decisiones} />
+          <KeyMomentsTimeline
+            moments={summary.momentosClave}
+            durationSeconds={meeting.durationSeconds}
+            onJumpTo={onJumpTo}
+          />
+          <SummaryDetails summary={summary} onJumpTo={onJumpTo} />
+        </>
+      )}
       {ready && meeting.diagram && (
         <DiagramSection meetingId={meeting.id} diagram={meeting.diagram} onDiagramChanged={reload} />
       )}
-      {meeting.transcript && <TranscriptSection transcript={meeting.transcript} />}
+      {meeting.transcript && <TranscriptSection transcript={meeting.transcript} focus={transcriptFocus} />}
     </div>
   );
 }

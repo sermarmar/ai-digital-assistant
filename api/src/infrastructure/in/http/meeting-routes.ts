@@ -7,12 +7,15 @@ import type { GetMeetingUseCase } from '../../../application/ports/in/get-meetin
 import type { ListMeetingsUseCase } from '../../../application/ports/in/list-meetings.js';
 import type { ProcessMeetingUseCase } from '../../../application/ports/in/process-meeting.js';
 import type { ResumeMeetingUseCase } from '../../../application/ports/in/resume-meeting.js';
+import type { RewriteSummaryUseCase } from '../../../application/ports/in/rewrite-summary.js';
 import type { UpdateDiagramUseCase } from '../../../application/ports/in/update-diagram.js';
 import type { Meeting } from '../../../domain/meeting.js';
+import { REWRITTEN_TONES } from '../../../domain/summary.js';
 
 const meetingParams = z.object({ id: z.uuid() });
 const fixDiagramBody = z.object({ mermaidCode: z.string().min(1), error: z.string().min(1) });
 const updateDiagramBody = z.object({ mermaidCode: z.string().min(1) });
+const rewriteSummaryBody = z.object({ tone: z.enum(REWRITTEN_TONES) });
 
 export function registerMeetingRoutes(
   app: FastifyInstance,
@@ -24,23 +27,27 @@ export function registerMeetingRoutes(
     resumeMeeting: ResumeMeetingUseCase;
     fixDiagram: FixDiagramUseCase;
     updateDiagram: UpdateDiagramUseCase;
+    rewriteSummary: RewriteSummaryUseCase;
   },
 ): void {
   app.get('/meetings', async () => useCases.listMeetings.execute());
 
-  // multipart/form-data con "title" (opcional) y el archivo de audio o vídeo en "audio".
-  // El archivo se va guardando según llega, sin cargarlo en memoria, así que "title"
-  // tiene que ir antes que "audio" en el formulario.
+  // multipart/form-data con "title" y "series" (opcionales) y el archivo de audio o vídeo en "audio".
+  // El archivo se va guardando según llega, sin cargarlo en memoria, así que "title" y "series"
+  // tienen que ir antes que "audio" en el formulario.
   // Responde 202 con la reunión recién creada; el procesado sigue en segundo plano.
   app.post('/meetings', async (request, reply) => {
     let title: string | undefined;
+    let series: string | undefined;
     let meeting: Meeting | undefined;
     for await (const part of request.parts()) {
       if (part.type === 'field') {
         if (part.fieldname === 'title') title = String(part.value);
+        if (part.fieldname === 'series') series = String(part.value);
       } else if (part.fieldname === 'audio') {
         meeting = await useCases.processMeeting.execute({
           title,
+          series,
           audio: { stream: wholeFile(part, app), filename: part.filename, mimeType: part.mimetype },
         });
       } else {
@@ -76,6 +83,13 @@ export function registerMeetingRoutes(
     const { id } = meetingParams.parse(request.params);
     const { mermaidCode, error } = fixDiagramBody.parse(request.body);
     return useCases.fixDiagram.execute(id, mermaidCode, error);
+  });
+
+  // El resumen en otro tono. Si no se había pedido antes, lo genera Claude (tarda unos segundos)
+  app.post('/meetings/:id/summary/tone', async (request) => {
+    const { id } = meetingParams.parse(request.params);
+    const { tone } = rewriteSummaryBody.parse(request.body);
+    return { tone, text: await useCases.rewriteSummary.execute(id, tone) };
   });
 
   app.put('/meetings/:id/diagram', async (request) => {

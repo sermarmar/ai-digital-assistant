@@ -7,13 +7,23 @@ import type { DeleteMeetingUseCase } from '../../../application/ports/in/delete-
 import type { FixDiagramUseCase } from '../../../application/ports/in/fix-diagram.js';
 import type { GetMeetingUseCase } from '../../../application/ports/in/get-meeting.js';
 import type { ListMeetingsUseCase } from '../../../application/ports/in/list-meetings.js';
+import type { ListPendingTasksUseCase } from '../../../application/ports/in/list-pending-tasks.js';
 import type { ProcessMeetingUseCase } from '../../../application/ports/in/process-meeting.js';
 import type { ResumeMeetingUseCase } from '../../../application/ports/in/resume-meeting.js';
+import type { RewriteSummaryUseCase } from '../../../application/ports/in/rewrite-summary.js';
 import type { UpdateDiagramUseCase } from '../../../application/ports/in/update-diagram.js';
+import type { UpdateTaskStatusUseCase } from '../../../application/ports/in/update-task-status.js';
 import { TextGenerationError, UsageLimitError } from '../../../application/ports/out/text-generator.js';
-import { EmptyAudioError, MeetingNotFoundError, MeetingNotResumableError } from '../../../domain/errors.js';
+import {
+  EmptyAudioError,
+  MeetingNotFoundError,
+  MeetingNotResumableError,
+  SummaryNotReadyError,
+  TaskNotFoundError,
+} from '../../../domain/errors.js';
 import { registerHealthRoutes } from './health-routes.js';
 import { registerMeetingRoutes } from './meeting-routes.js';
+import { registerTaskRoutes } from './task-routes.js';
 
 // Da para vídeos de reuniones largas. La web comprueba el mismo límite antes de subir (upload-meeting.ts)
 const MAX_AUDIO_GB = 4;
@@ -28,6 +38,9 @@ export interface HttpUseCases {
   resumeMeeting: ResumeMeetingUseCase;
   fixDiagram: FixDiagramUseCase;
   updateDiagram: UpdateDiagramUseCase;
+  rewriteSummary: RewriteSummaryUseCase;
+  listPendingTasks: ListPendingTasksUseCase;
+  updateTaskStatus: UpdateTaskStatusUseCase;
 }
 
 export function buildHttpServer(useCases: HttpUseCases): FastifyInstance {
@@ -36,10 +49,10 @@ export function buildHttpServer(useCases: HttpUseCases): FastifyInstance {
 
   // Traduce los errores de dominio, de aplicación y de validación a códigos HTTP
   app.setErrorHandler((error, request, reply) => {
-    if (error instanceof MeetingNotFoundError) {
+    if (error instanceof MeetingNotFoundError || error instanceof TaskNotFoundError) {
       return reply.status(404).send({ error: error.message });
     }
-    if (error instanceof MeetingNotResumableError) {
+    if (error instanceof MeetingNotResumableError || error instanceof SummaryNotReadyError) {
       return reply.status(409).send({ error: error.message });
     }
     if (error instanceof ZodError) {
@@ -72,6 +85,7 @@ export function buildHttpServer(useCases: HttpUseCases): FastifyInstance {
 
   registerHealthRoutes(app, useCases.checkHealth);
   registerMeetingRoutes(app, useCases);
+  registerTaskRoutes(app, useCases);
 
   return app;
 }

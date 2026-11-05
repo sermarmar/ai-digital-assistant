@@ -19,7 +19,7 @@ export class ResumeMeeting implements ResumeMeetingUseCase {
     // Sin await a propósito, igual que en ProcessMeeting: la petición HTTP responde ya.
     // Si ya hay resumen (solo faltaba el diagrama), no se vuelve a pedir a Claude.
     void this.analyzer
-      .analyze(meetingId, meeting.transcript.text, meeting.language, meeting.summary)
+      .analyze(meeting, meeting.transcript, meeting.summary)
       .catch((error: unknown) => this.analyzer.markFailed(meetingId, error));
 
     const { transcript, summary, diagram, ...rest } = meeting;

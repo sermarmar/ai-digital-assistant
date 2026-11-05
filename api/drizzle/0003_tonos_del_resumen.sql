@@ -1,0 +1,1 @@
+ALTER TABLE `summaries` ADD `tone_versions` text DEFAULT '{}' NOT NULL;

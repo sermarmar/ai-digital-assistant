@@ -1,5 +1,7 @@
 import { NoSpeechDetectedError } from '../../domain/errors.js';
+import type { Meeting } from '../../domain/meeting.js';
 import type { Summary } from '../../domain/summary.js';
+import type { Transcript } from '../../domain/transcript.js';
 import { InvalidModelResponseError } from '../errors.js';
 import type { Logger } from '../ports/out/logger.js';
 import type { MeetingRepository } from '../ports/out/meeting-repository.js';
@@ -23,22 +25,31 @@ export class MeetingAnalyzer {
    * Resume la transcripción (salvo que ya haya resumen), genera el diagrama y deja la reunión lista.
    * Si falla el resumen, lanza el error; si falla el diagrama, la reunión queda lista con un aviso.
    */
-  async analyze(meetingId: string, transcriptText: string, language: string, summary: Summary | null): Promise<void> {
+  async analyze(meeting: Meeting, transcript: Transcript, summary: Summary | null): Promise<void> {
     if (!summary) {
-      summary = await this.summarizer.summarize(transcriptText, language);
-      await this.meetings.saveSummary(meetingId, summary);
+      // Para que el resumen cuente qué ha cambiado desde la reunión anterior de la serie
+      const previous = meeting.series
+        ? await this.meetings.findPreviousInSeries(meeting.series, meeting.createdAt)
+        : null;
+      summary = await this.summarizer.summarize({
+        transcript,
+        language: meeting.language,
+        meetingDate: meeting.createdAt,
+        previous,
+      });
+      await this.meetings.saveSummary(meeting.id, summary);
     }
 
     let warning: string | null = null;
     try {
-      const diagram = await this.diagramGenerator.generate(summary, language);
-      await this.meetings.saveDiagram(meetingId, diagram);
+      const diagram = await this.diagramGenerator.generate(summary, meeting.language);
+      await this.meetings.saveDiagram(meeting.id, diagram);
     } catch (error) {
-      this.logger.error(`No se ha podido generar el diagrama de la reunión ${meetingId}`, error);
+      this.logger.error(`No se ha podido generar el diagrama de la reunión ${meeting.id}`, error);
       warning = `No se ha podido generar el diagrama. ${toUserMessage(error)}`;
     }
 
-    await this.meetings.update(meetingId, { status: 'listo', errorMessage: warning });
+    await this.meetings.update(meeting.id, { status: 'listo', errorMessage: warning });
   }
 
   /** Pasa la reunión a "error" con un mensaje para el usuario. No lanza nunca: se llama desde segundo plano. */

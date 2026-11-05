@@ -16,11 +16,13 @@ type Phase =
 
 interface RecorderProps {
   enabled: boolean;
+  /** Serie de la reunión; puede ir vacía. */
+  series: string;
   onUploaded: (meeting: Meeting) => void;
   onRecordingChange: (recording: boolean) => void;
 }
 
-export function Recorder({ enabled, onUploaded, onRecordingChange }: RecorderProps) {
+export function Recorder({ enabled, series, onUploaded, onRecordingChange }: RecorderProps) {
   const { startRecording, uploadMeeting } = useServices();
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const [includeMicrophone, setIncludeMicrophone] = useState(true);
@@ -94,7 +96,7 @@ export function Recorder({ enabled, onUploaded, onRecordingChange }: RecorderPro
     setError(null);
     setPhase({ ...phase, name: 'uploading' });
     try {
-      onUploaded(await uploadMeeting.execute(title, phase.audio, 'grabacion.webm'));
+      onUploaded(await uploadMeeting.execute(title, series, phase.audio, 'grabacion.webm'));
     } catch (uploadError) {
       setPhase({ ...phase, name: 'recorded' });
       setError(errorMessage(uploadError));
