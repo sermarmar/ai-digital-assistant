@@ -1,7 +1,7 @@
 import type { Meeting } from '../../domain/meeting';
 import type { MeetingGateway } from '../ports/meeting-gateway';
 
-// Sigue desde el resumen con Claude, sin volver a transcribir, una reunión que se quedó a medias
+// Sigue desde el resumen con la IA, sin volver a transcribir, una reunión que se quedó a medias
 export class ResumeMeeting {
   constructor(private readonly gateway: MeetingGateway) {}
 

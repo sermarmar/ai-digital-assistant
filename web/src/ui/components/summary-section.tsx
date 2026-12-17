@@ -16,7 +16,7 @@ interface SummarySectionProps {
 }
 
 // El resumen se ve primero en 3 líneas; el resto, solo si se pide. Los tonos "breve" y
-// "con humor" los escribe Claude la primera vez que se eligen y luego quedan guardados.
+// "con humor" los escribe la IA la primera vez que se eligen y luego quedan guardados.
 export function SummarySection({ meetingId, summary }: SummarySectionProps) {
   const { getSummaryInTone } = useServices();
   const [tone, setTone] = useState<SummaryTone>('serio');
@@ -43,7 +43,7 @@ export function SummarySection({ meetingId, summary }: SummarySectionProps) {
       setTone(next);
       return;
     }
-    // Mientras Claude lo escribe se sigue viendo el tono anterior
+    // Mientras la IA lo escribe se sigue viendo el tono anterior
     setLoadingTone(next);
     try {
       const rewritten = await getSummaryInTone.execute(meetingId, summary, next);
@@ -94,7 +94,7 @@ export function SummarySection({ meetingId, summary }: SummarySectionProps) {
           {expanded ? 'Leer menos' : 'Leer entero'}
         </button>
       )}
-      {loadingTone && <p className="mt-2 text-xs text-slate-500">Claude está reescribiendo el resumen…</p>}
+      {loadingTone && <p className="mt-2 text-xs text-slate-500">La IA está reescribiendo el resumen…</p>}
       {error && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
     </section>
   );

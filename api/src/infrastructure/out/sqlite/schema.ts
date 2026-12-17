@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { DIAGRAM_TYPES } from '../../../domain/diagram.js';
 import { MEETING_STATUSES } from '../../../domain/meeting.js';
+import { CHAT_ROLES, NOTEBOOK_ITEM_KINDS, type Citation } from '../../../domain/notebook.js';
 import {
   TASK_PRIORITIES,
   TASK_STATUSES,
@@ -22,6 +23,7 @@ export const meetings = sqliteTable('meetings', {
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   title: text('title').notNull(),
+  titleIsProvisional: integer('title_is_provisional', { mode: 'boolean' }).notNull().default(false),
   series: text('series'),
   createdAt: integer('created_at', { mode: 'timestamp_ms' })
     .notNull()
@@ -114,3 +116,47 @@ export const diagrams = sqliteTable('diagrams', {
   type: text('type', { enum: DIAGRAM_TYPES }).notNull(),
   mermaidCode: text('mermaid_code').notNull(),
 });
+
+// El cuaderno de cada reunión: la conversación con la IA y los materiales de Studio y notas.
+// Varias filas por reunión, que se borran con ella.
+
+export const chatMessages = sqliteTable(
+  'chat_messages',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    meetingId: text('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: CHAT_ROLES }).notNull(),
+    text: text('text').notNull(),
+    citations: text('citations', { mode: 'json' }).$type<Citation[]>().notNull().default(sql`'[]'`),
+    model: text('model'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index('chat_messages_meeting_id_idx').on(table.meetingId)],
+);
+
+// El contenido depende del tipo (kind) y es el JSON tal como lo devolvió la IA (ver domain/notebook.ts)
+export const notebookItems = sqliteTable(
+  'notebook_items',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    meetingId: text('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: NOTEBOOK_ITEM_KINDS }).notNull(),
+    title: text('title').notNull(),
+    content: text('content', { mode: 'json' }).$type<unknown>().notNull(),
+    model: text('model'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index('notebook_items_meeting_id_idx').on(table.meetingId)],
+);

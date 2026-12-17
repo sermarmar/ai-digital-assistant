@@ -12,7 +12,7 @@ const PREVIEW_DELAY_MS = 400;
 interface DiagramSectionProps {
   meetingId: string;
   diagram: Diagram;
-  /** Se llama cuando el diagrama guardado cambia (corregido por Claude o editado a mano). */
+  /** Se llama cuando el diagrama guardado cambia (corregido por la IA o editado a mano). */
   onDiagramChanged: () => void;
 }
 
@@ -25,14 +25,14 @@ export function DiagramSection({ meetingId, diagram, onDiagramChanged }: Diagram
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Valida y dibuja el diagrama guardado; si no es válido, Claude intenta corregirlo
+  // Valida y dibuja el diagrama guardado; si no es válido, la IA intenta corregirlo
   useEffect(() => {
     const controller = new AbortController();
     setPrepared(null);
     void prepareDiagram.execute(meetingId, diagram.mermaidCode, controller.signal).then((result) => {
       if (controller.signal.aborted) return;
       setPrepared(result);
-      // Si Claude lo ha corregido, la versión corregida ya está guardada en el servidor
+      // Si la IA lo ha corregido, la versión corregida ya está guardada en el servidor
       if (result.mermaidCode !== diagram.mermaidCode) onDiagramChanged();
     });
     return () => controller.abort();

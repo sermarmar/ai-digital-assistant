@@ -1,6 +1,11 @@
 import { createContext, useContext, type ReactNode } from 'react';
+import type { AdjustTextSize } from '../application/use-cases/adjust-text-size';
+import type { AskMeeting } from '../application/use-cases/ask-meeting';
+import type { CreateStudioItem } from '../application/use-cases/create-studio-item';
 import type { DeleteMeeting } from '../application/use-cases/delete-meeting';
+import type { ExportInfographic } from '../application/use-cases/export-infographic';
 import type { ExportMeeting } from '../application/use-cases/export-meeting';
+import type { FollowLiveCaptions } from '../application/use-cases/follow-live-captions';
 import type { GetLastPending } from '../application/use-cases/get-last-pending';
 import type { GetMeeting } from '../application/use-cases/get-meeting';
 import type { GetSummaryInTone } from '../application/use-cases/get-summary-in-tone';
@@ -11,6 +16,7 @@ import type { RememberPerson } from '../application/use-cases/remember-person';
 import type { RenderDiagram } from '../application/use-cases/render-diagram';
 import type { ResumeMeeting } from '../application/use-cases/resume-meeting';
 import type { SaveDiagram } from '../application/use-cases/save-diagram';
+import type { SaveNote } from '../application/use-cases/save-note';
 import type { SetTaskStatus } from '../application/use-cases/set-task-status';
 import type { StartRecording } from '../application/use-cases/start-recording';
 import type { UploadMeeting } from '../application/use-cases/upload-meeting';
@@ -33,6 +39,12 @@ export interface AppServices {
   setTaskStatus: SetTaskStatus;
   listPendingTasks: ListPendingTasks;
   getLastPending: GetLastPending;
+  askMeeting: AskMeeting;
+  createStudioItem: CreateStudioItem;
+  saveNote: SaveNote;
+  adjustTextSize: AdjustTextSize;
+  exportInfographic: ExportInfographic;
+  followLiveCaptions: FollowLiveCaptions;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);

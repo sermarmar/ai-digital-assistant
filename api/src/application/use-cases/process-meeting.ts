@@ -27,8 +27,10 @@ export class ProcessMeeting implements ProcessMeetingUseCase {
       throw new EmptyAudioError();
     }
 
+    // Sin título, lleva uno provisional hasta que la IA le ponga uno al terminar el resumen
+    const givenTitle = title?.trim();
     const meeting = await this.meetings
-      .create({ title: title?.trim() || DEFAULT_TITLE, series: series?.trim() || null })
+      .create({ title: givenTitle || DEFAULT_TITLE, titleIsProvisional: !givenTitle, series: series?.trim() || null })
       .catch(async (error: unknown) => {
         await this.discardAudio(audio);
         throw error;

@@ -1,3 +1,9 @@
+/** Audio sin comprimir de una sola pista: muestras entre -1 y 1. */
+export interface AudioSamples {
+  samples: Float32Array;
+  sampleRate: number;
+}
+
 export interface RecordingSession {
   /** false si no se pudo usar el micrófono y solo se graba el audio compartido. */
   readonly hasMicrophone: boolean;
@@ -5,6 +11,12 @@ export interface RecordingSession {
   stop(): Promise<Blob>;
   /** Avisa si el usuario deja de compartir desde la barra del navegador. */
   onInterrupted(listener: () => void): void;
+  /**
+   * Pasa el audio que se está grabando, en trozos de unos milisegundos, para los subtítulos en
+   * directo. No cambia lo que se graba. Se resuelve cuando ya está conectado y falla si el
+   * navegador no deja leerlo.
+   */
+  onAudio(listener: (audio: AudioSamples) => void): Promise<void>;
 }
 
 export interface AudioCapture {

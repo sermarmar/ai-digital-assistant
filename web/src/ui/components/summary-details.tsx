@@ -25,7 +25,7 @@ export function SummaryDetails({ summary, onJumpTo }: SummaryDetailsProps) {
             countLabel(bloqueos.length, 'bloqueo', 'bloqueos'),
             countLabel(riesgos.length, 'riesgo', 'riesgos'),
             countLabel(temasAbiertos.length, 'abierto', 'abiertos'),
-          ].join(' · ')}
+          ].join(', ')}
         >
           <div className="grid gap-5 md:grid-cols-3">
             <TextList title="Bloqueos" items={bloqueos} empty="Ninguno" />
@@ -74,7 +74,7 @@ function Collapsible({ title, hint, children }: { title: string; hint?: string; 
 function TextList({ title, items, empty }: { title: string; items: string[]; empty: string }) {
   return (
     <div>
-      <h4 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">{title}</h4>
+      <h4 className="text-sm font-bold text-slate-700">{title}</h4>
       {items.length > 0 ? (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
           {items.map((item, index) => (

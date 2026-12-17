@@ -16,7 +16,7 @@ export interface MeetingGateway {
   /** Sigue con una reunión que se quedó a medias después de transcribir. */
   resume(meetingId: string): Promise<Meeting>;
   delete(meetingId: string): Promise<void>;
-  /** El resumen reescrito en ese tono (si no estaba hecho, api se lo pide a Claude). */
+  /** El resumen reescrito en ese tono (si no estaba hecho, api se lo pide a la IA). */
   rewriteSummary(meetingId: string, tone: RewrittenTone): Promise<string>;
   fixDiagram(meetingId: string, mermaidCode: string, parseError: string): Promise<Diagram>;
   /** Las tareas pendientes de todas las reuniones, primero las que llevan más tiempo sin cambiar. */

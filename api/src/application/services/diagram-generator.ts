@@ -11,9 +11,9 @@ import type { Summary } from '../../domain/summary.js';
 import type { TextGenerator } from '../ports/out/text-generator.js';
 import { stripCodeFence } from './model-output.js';
 
-// Claude dibuja la raíz, los temas y las decisiones. La rama de tareas la añade el código
+// El modelo dibuja la raíz, los temas y las decisiones. La rama de tareas la añade el código
 // (domain/mindmap.ts) con las fechas y el color de cada responsable, y luego se recorta todo
-// a los límites por si Claude se ha pasado.
+// a los límites por si el modelo se ha pasado.
 const DIAGRAM_SYSTEM = `Recibes el resumen de una reunión en JSON y devuelves únicamente código Mermaid válido de tipo mindmap. Sin explicaciones ni bloques de código.
 Reglas:
 - La primera línea es exactamente: mindmap
@@ -26,38 +26,39 @@ Reglas:
 const FIX_SYSTEM = `Recibes código Mermaid de tipo mindmap que no es válido y el error que da al analizarlo. Devuelves únicamente el código corregido, sin explicaciones ni bloques de código. Mantén el contenido y cambia solo lo necesario para que sea válido. Deja como están las líneas que empiezan por ::: (son las clases de color del nodo anterior).`;
 
 export class DiagramGenerator {
-  constructor(
-    private readonly textGenerator: TextGenerator,
-    private readonly model: string,
-  ) {}
+  constructor(private readonly textGenerator: TextGenerator) {}
 
   async generate(summary: Summary, language: string): Promise<Diagram> {
-    // Solo lo que dibuja Claude, para que el prompt sea corto
+    // Solo lo que dibuja el modelo, para que el prompt sea corto
     const content = {
       resumen: summary.resumen,
       temas: summary.temas.map((topic) => topic.nombre),
       decisiones: summary.decisiones.map((decision) => decision.que),
     };
-    const code = stripCodeFence(
-      await this.textGenerator.generate({
-        model: this.model,
-        system: DIAGRAM_SYSTEM,
-        prompt: `Escribe los textos en el idioma del resumen (código: ${language}).\n\nResumen:\n${JSON.stringify(content, null, 2)}`,
-      }),
-    );
+    const request = {
+      tier: 'main',
+      system: DIAGRAM_SYSTEM,
+      prompt: `Escribe los textos en el idioma del resumen (código: ${language}).\n\nResumen:\n${JSON.stringify(content, null, 2)}`,
+    } as const;
+    let code = stripCodeFence((await this.textGenerator.generate(request)).text);
+    let root = parseMindmap(code);
+    // Si no se entiende como mindmap, se pide otra vez, al proveedor de respaldo si lo hay
+    if (!root) {
+      code = stripCodeFence((await this.textGenerator.generate({ ...request, useFallback: true })).text);
+      root = parseMindmap(code);
+    }
 
-    // Si no se entiende como mindmap, se guarda tal cual: la web lo valida y le pide a Claude que lo corrija
-    const root = parseMindmap(code);
+    // Si sigue sin entenderse, se guarda tal cual: la web lo valida y pide que lo corrijan
     const mermaidCode = root ? serializeMindmap(withTasksBranch(root, summary.tareas)) : code;
     return { type: 'mindmap', mermaidCode };
   }
 
   async fix(mermaidCode: string, parseError: string): Promise<Diagram> {
-    const code = await this.textGenerator.generate({
-      model: this.model,
+    const { text } = await this.textGenerator.generate({
+      tier: 'main',
       system: FIX_SYSTEM,
       prompt: `Error:\n${parseError}\n\nCódigo:\n${mermaidCode}`,
     });
-    return { type: 'mindmap', mermaidCode: stripCodeFence(code) };
+    return { type: 'mindmap', mermaidCode: stripCodeFence(text) };
   }
 }

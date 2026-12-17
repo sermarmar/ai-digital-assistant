@@ -1,1 +1,164 @@
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 @import "tailwindcss";
+
+/*
+  Dirección visual: la voz convertida en luz. Quien usa la app sigue las reuniones leyendo,
+  así que el sonido se ve: una huella de voz con el espectro como firma, y todo lo demás
+  tranquilo y muy legible (Atkinson Hyperlegible está pensada para leer con facilidad).
+*/
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutros con un punto de ciruela: sustituyen al gris pizarra en toda la app */
+  --color-slate-50: #faf9ff;
+  --color-slate-100: #f3f1fa;
+  --color-slate-200: #e6e2f3;
+  --color-slate-300: #d0cae3;
+  --color-slate-400: #a69fc0;
+  --color-slate-500: #776f95;
+  --color-slate-600: #5b5478;
+  --color-slate-700: #453e61;
+  --color-slate-800: #2f2949;
+  --color-slate-900: #1e1636;
+  --color-slate-950: #130e25;
+
+  /* Violeta eléctrico para las acciones: sustituye al índigo */
+  --color-indigo-50: #f4f1ff;
+  --color-indigo-100: #ebe5ff;
+  --color-indigo-200: #d6cbff;
+  --color-indigo-300: #b8a3ff;
+  --color-indigo-400: #9473ff;
+  --color-indigo-500: #7549ff;
+  --color-indigo-600: #5b2eff;
+  --color-indigo-700: #4b1fe3;
+  --color-indigo-800: #3d19b6;
+  --color-indigo-900: #32188e;
+  --color-indigo-950: #1f0f5e;
+
+  /* El espectro, la firma de la app: cada material de Studio lleva uno de estos tonos */
+  --color-coral: #ff6b4a;
+  --color-sol: #ffb11f;
+  --color-magenta: #ec3d9b;
+  --color-violeta: #5b2eff;
+  --color-cielo: #2f86ff;
+  --color-menta: #12b39b;
+  --color-marcador: #ffe36e;
+
+  --ease-radiant: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --spectrum: linear-gradient(
+    90deg,
+    var(--color-coral),
+    var(--color-sol) 24%,
+    var(--color-magenta) 50%,
+    var(--color-violeta) 76%,
+    var(--color-cielo)
+  );
+  /* Escala del texto de lectura (transcripción, chat y materiales); la cambia el lector */
+  --text-scale: 1;
+}
+
+/* 17 px de base: se lee mejor que 16 y todo crece en proporción */
+html {
+  font-size: 106.25%;
+}
+
+body {
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-marcador);
+  color: var(--color-slate-900);
+}
+
+/* Títulos: Bricolage algo estrecha y apretada, para que el texto grande tenga carácter */
+@utility font-display {
+  font-family: var(--font-display);
+  font-stretch: 88%;
+  letter-spacing: -0.015em;
+}
+
+@utility bg-spectrum {
+  background-image: var(--spectrum);
+}
+
+/* Texto que el lector puede agrandar */
+@utility text-reading {
+  font-size: calc(1rem * var(--text-scale));
+  line-height: 1.65;
+}
+
+/*
+  Subrayado de marcador para el momento de la transcripción al que se salta. GSAP anima
+  --marker (de 0 a 1, lo que se ha pintado) y --marker-fade (al irse apagando).
+*/
+@utility marker-sweep {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.35rem;
+    z-index: -1;
+    border-radius: 0.5rem;
+    background: var(--color-marcador);
+    transform: scaleX(var(--marker, 0));
+    transform-origin: left center;
+    opacity: var(--marker-fade, 1);
+  }
+}
+
+/* Borde que gira con los colores del espectro mientras la IA prepara algo */
+@property --radiant-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes radiant-spin {
+  to {
+    --radiant-angle: 360deg;
+  }
+}
+
+@utility radiant-border {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--radiant-fill, white), var(--radiant-fill, white)) padding-box,
+    conic-gradient(
+        from var(--radiant-angle),
+        var(--color-coral),
+        var(--color-sol),
+        var(--color-magenta),
+        var(--color-violeta),
+        var(--color-cielo),
+        var(--color-coral)
+      )
+      border-box;
+  animation: radiant-spin 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

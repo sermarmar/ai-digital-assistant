@@ -7,7 +7,7 @@ export type PreparedDiagram =
   | { ok: true; mermaidCode: string; svg: string }
   | { ok: false; mermaidCode: string; error: string };
 
-// Valida el diagrama guardado. Si Mermaid no lo entiende, envía a Claude el código y el error
+// Valida el diagrama guardado. Si Mermaid no lo entiende, envía a la IA el código y el error
 // para que lo corrija, como mucho dos veces. Si aun así falla, se muestra el resumen sin diagrama.
 export class PrepareDiagram {
   constructor(
@@ -15,7 +15,7 @@ export class PrepareDiagram {
     private readonly gateway: MeetingGateway,
   ) {}
 
-  /** Con `signal` cancelado no se piden más correcciones (cada una gasta una llamada a Claude). */
+  /** Con `signal` cancelado no se piden más correcciones (cada una gasta una llamada a la IA). */
   async execute(meetingId: string, mermaidCode: string, signal?: AbortSignal): Promise<PreparedDiagram> {
     let code = mermaidCode;
     for (let attempt = 0; ; attempt++) {

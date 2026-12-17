@@ -74,7 +74,7 @@ export interface ChangesSincePrevious {
   repetidos: string[];
 }
 
-// El resumen de Claude es el tono "serio"; los otros se generan cuando se piden y se guardan
+// El resumen de la IA es el tono "serio"; los otros se generan cuando se piden y se guardan
 export type SummaryTone = 'serio' | 'breve' | 'humor';
 export type RewrittenTone = Exclude<SummaryTone, 'serio'>;
 

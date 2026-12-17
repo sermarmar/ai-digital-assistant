@@ -21,7 +21,7 @@ npm run build --prefix api
 # Los procesos en segundo plano no reciben Ctrl+C, así que se paran aquí al salir
 trap 'kill $(jobs -p) 2>/dev/null' EXIT INT TERM
 
-# Los puertos salen de .env: el de stt, del final de STT_URL (http://127.0.0.1:8000)
+# Los puertos salen de .env: el de stt, del final de STT_URL (http://127.0.0.1:8001)
 STT_PORT="${STT_URL##*:}"
 API_PORT="${API_PORT:-3000}"
 
@@ -40,7 +40,11 @@ wait_for() {
 # La primera vez descarga el modelo de Whisper a data/models, y tarda unos minutos
 HF_HOME="$PWD/data/models" "$VENV_BIN/uvicorn" app.main:app --app-dir stt --host 127.0.0.1 --port "$STT_PORT" &
 STT_PID=$!
-node --env-file=.env api/dist/main.js &
+# NODE_USE_SYSTEM_CA: api usa los certificados de confianza del sistema, como el navegador.
+# La red de la empresa inspecciona el tráfico (Netskope) y firma los certificados con su propia
+# CA, que TI instala en el sistema pero que Node no trae; sin esto, Babel falla con
+# SELF_SIGNED_CERT_IN_CHAIN. Las versiones de Node que no la conocen la ignoran.
+NODE_USE_SYSTEM_CA=1 node --env-file=.env api/dist/main.js &
 API_PID=$!
 
 # La web va la última, cuando api y stt ya responden. Si no, una pestaña que siga abierta

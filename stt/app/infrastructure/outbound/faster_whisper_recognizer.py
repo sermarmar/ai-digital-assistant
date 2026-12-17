@@ -3,6 +3,7 @@ from typing import BinaryIO
 import av
 from faster_whisper import WhisperModel
 
+from app.domain.caption import CaptionPhrase, CaptionWord
 from app.domain.errors import NoAudioTrackError, UnreadableAudioError
 from app.domain.transcript import Transcript, TranscriptSegment
 
@@ -35,3 +36,36 @@ class FasterWhisperRecognizer:
             duration_seconds=info.duration,
             segments=segments,
         )
+
+    # Subtítulos en directo: el mismo modelo, ajustado para tardar poco en ventanas de unos segundos
+    def recognize_phrases(self, audio: BinaryIO, language: str | None, prompt: str | None) -> list[CaptionPhrase]:
+        try:
+            segments, _info = self._model.transcribe(
+                audio,
+                language=language,
+                initial_prompt=prompt,
+                # Búsqueda voraz y sin reintentos a otra temperatura: más rápido y, sobre todo, la
+                # misma respuesta para el mismo audio, que es lo que necesita la web para confirmar el texto
+                beam_size=1,
+                temperature=0.0,
+                condition_on_previous_text=False,
+                # Los tiempos de cada palabra le sirven a la web para no repetir lo que ya ha mostrado
+                word_timestamps=True,
+                # Sin voz, no hay nada que transcribir (y Whisper no se inventa frases); las pausas
+                # de medio segundo ya separan frases
+                vad_filter=True,
+                vad_parameters={"min_silence_duration_ms": 500},
+            )
+            phrases = [
+                CaptionPhrase(
+                    words=[
+                        CaptionWord(start_seconds=w.start, end_seconds=w.end, text=w.word.strip())
+                        for w in (s.words or [])
+                        if w.word.strip()
+                    ]
+                )
+                for s in segments
+            ]
+        except av.error.FFmpegError as error:
+            raise UnreadableAudioError() from error
+        return [phrase for phrase in phrases if phrase.words]

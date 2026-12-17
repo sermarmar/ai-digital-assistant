@@ -29,6 +29,20 @@
       "when": 1793192467318,
       "tag": "0003_tonos_del_resumen",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797520060109,
+      "tag": "0004_cuaderno",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797522665748,
+      "tag": "0005_titulo_provisional",
+      "breakpoints": true
     }
   ]
 }

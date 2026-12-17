@@ -39,3 +39,17 @@ export class NoSpeechDetectedError extends Error {
     this.name = 'NoSpeechDetectedError';
   }
 }
+
+export class TranscriptNotReadyError extends Error {
+  constructor() {
+    super('Esta reunión todavía no tiene transcripción.');
+    this.name = 'TranscriptNotReadyError';
+  }
+}
+
+export class NotebookItemNotFoundError extends Error {
+  constructor(public readonly itemId: string) {
+    super(`No existe el elemento ${itemId} en el cuaderno de esta reunión`);
+    this.name = 'NotebookItemNotFoundError';
+  }
+}

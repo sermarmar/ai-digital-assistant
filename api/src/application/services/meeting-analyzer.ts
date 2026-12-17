@@ -9,6 +9,7 @@ import { TextGenerationError } from '../ports/out/text-generator.js';
 import { TranscriptionError } from '../ports/out/transcriber.js';
 import type { DiagramGenerator } from './diagram-generator.js';
 import type { MeetingSummarizer } from './meeting-summarizer.js';
+import type { MeetingTitler } from './meeting-titler.js';
 
 // La parte del procesado que va después de Whisper: resumen, diagrama y estado "listo".
 // La usan ProcessMeeting, justo después de transcribir, y ResumeMeeting, para seguir con
@@ -18,12 +19,14 @@ export class MeetingAnalyzer {
     private readonly meetings: MeetingRepository,
     private readonly summarizer: MeetingSummarizer,
     private readonly diagramGenerator: DiagramGenerator,
+    private readonly titler: MeetingTitler,
     private readonly logger: Logger,
   ) {}
 
   /**
-   * Resume la transcripción (salvo que ya haya resumen), genera el diagrama y deja la reunión lista.
-   * Si falla el resumen, lanza el error; si falla el diagrama, la reunión queda lista con un aviso.
+   * Resume la transcripción (salvo que ya haya resumen), le pone título si no lo tiene, genera el
+   * diagrama y deja la reunión lista. Si falla el resumen, lanza el error; si falla el diagrama,
+   * la reunión queda lista con un aviso.
    */
   async analyze(meeting: Meeting, transcript: Transcript, summary: Summary | null): Promise<void> {
     if (!summary) {
@@ -38,6 +41,15 @@ export class MeetingAnalyzer {
         previous,
       });
       await this.meetings.saveSummary(meeting.id, summary);
+    }
+
+    // Si falla, la reunión se queda con el título provisional y se reintenta al arrancar api
+    if (meeting.titleIsProvisional) {
+      await this.titler
+        .name(meeting.id, summary)
+        .catch((error: unknown) =>
+          this.logger.error(`No se ha podido poner título a la reunión ${meeting.id}`, error),
+        );
     }
 
     let warning: string | null = null;

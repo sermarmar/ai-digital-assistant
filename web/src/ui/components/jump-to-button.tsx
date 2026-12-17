@@ -2,7 +2,7 @@ import { formatClock } from '../../application/format';
 import { parseTimestamp } from '../../domain/timestamp';
 
 interface JumpToButtonProps {
-  /** Minuto tal como lo devuelve Claude ("m:ss"). */
+  /** Minuto tal como lo devuelve la IA ("m:ss"). */
   minute: string | null;
   /** Si no hay transcripción a la que saltar, no se pinta nada. */
   onJumpTo?: (seconds: number) => void;
@@ -17,9 +17,10 @@ export function JumpToButton({ minute, onJumpTo }: JumpToButtonProps) {
       type="button"
       title="Ir a este momento de la transcripción"
       onClick={() => onJumpTo(seconds)}
-      className="rounded px-1 font-mono text-xs text-indigo-700 tabular-nums hover:bg-indigo-50 hover:underline"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700 tabular-nums ring-1 ring-indigo-100 transition hover:bg-indigo-100 hover:ring-indigo-300"
     >
-      ▸ {formatClock(seconds)}
+      <span aria-hidden="true" className="text-[0.7em]">▶</span>
+      {formatClock(seconds)}
     </button>
   );
 }

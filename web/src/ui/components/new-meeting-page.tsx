@@ -58,8 +58,9 @@ export function NewMeetingPage({ onMeetingsChanged, onRecordingChange }: NewMeet
         <p className="mt-2 text-sm text-slate-600">
           En España y la UE (RGPD) tienes que <strong>informar a todas las personas</strong> de la reunión y{' '}
           <strong>obtener su consentimiento</strong> antes de grabarlas. El audio se procesa en tu ordenador y no se
-          guarda, pero la transcripción se guarda en la base de datos local y se envía a Claude (Anthropic) para generar
-          el resumen. Ten cuidado con reuniones confidenciales y elimina las que no necesites.
+          guarda, pero la transcripción se guarda en la base de datos local y se envía a un modelo de IA para generar el
+          resumen: Babel, el de la empresa, o Claude (Anthropic), según cómo esté configurada la app. Ten cuidado con
+          reuniones confidenciales y elimina las que no necesites.
         </p>
         <label className="mt-4 flex items-start gap-2 text-sm font-medium text-slate-800">
           <input

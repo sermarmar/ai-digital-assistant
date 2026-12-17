@@ -37,7 +37,7 @@ export function MeetingHeadline({ meeting, summary }: MeetingHeadlineProps) {
 
       {stats && (
         <div className={titular ? 'mt-5' : ''}>
-          <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">La reunión en números</h3>
+          <h3 className="text-sm font-bold text-slate-600">La reunión en números</h3>
           <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatTile
               label="Duración"
@@ -80,7 +80,7 @@ function StatTile({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-lg bg-slate-50 px-4 py-3">
       <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="mt-0.5 text-2xl font-semibold text-slate-900 tabular-nums">{value}</dd>
+      <dd className="mt-0.5 font-display text-2xl font-semibold whitespace-nowrap text-slate-900 tabular-nums">{value}</dd>
     </div>
   );
 }

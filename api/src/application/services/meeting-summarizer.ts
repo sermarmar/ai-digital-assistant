@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import type { MeetingDetail } from '../../domain/meeting.js';
 import { TASK_PRIORITIES, TRAFFIC_LIGHT_STATES, type Summary } from '../../domain/summary.js';
-import { formatTimestamp, TIMESTAMP_PATTERN } from '../../domain/timestamp.js';
+import { TIMESTAMP_PATTERN } from '../../domain/timestamp.js';
 import type { Transcript } from '../../domain/transcript.js';
-import type { TextGenerator } from '../ports/out/text-generator.js';
+import type { ModelTier, TextGenerator } from '../ports/out/text-generator.js';
+import { describeDate, toTimedText } from './meeting-text.js';
 import { generateValidatedJson } from './model-output.js';
 
 // Por debajo de este tamaño la transcripción va entera a Sonnet en una sola llamada.
@@ -97,13 +98,6 @@ ${JSON_SHAPE}
 ${fieldRules(CHANGES_RULE)}
 Elimina duplicados (los fragmentos se solapan un poco) y mantén el orden de la reunión. Si un tema sale en varios fragmentos, déjalo una sola vez, con el primer desde y el último hasta. El titular, las palabras clave y el semáforo son los de la reunión entera. No añadas nada que no esté en los análisis parciales, salvo los cambios respecto a la reunión anterior.`;
 
-const dateFormatter = new Intl.DateTimeFormat('es-ES', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-
 export interface SummarizeInput {
   transcript: Transcript;
   language: string;
@@ -114,10 +108,7 @@ export interface SummarizeInput {
 }
 
 export class MeetingSummarizer {
-  constructor(
-    private readonly textGenerator: TextGenerator,
-    private readonly models: { fast: string; main: string },
-  ) {}
+  constructor(private readonly textGenerator: TextGenerator) {}
 
   async summarize({ transcript, language, meetingDate, previous }: SummarizeInput): Promise<Summary> {
     const timedText = toTimedText(transcript);
@@ -131,51 +122,41 @@ export class MeetingSummarizer {
       ? `${basics}\n\n${describePrevious(previous.title, previous.createdAt, previousSummary)}`
       : basics;
 
-    let content: SummaryContent;
+    // El modelo que se guarda con el resumen es el del último paso, el que da el resultado final
+    let result: { value: SummaryContent; model: string };
     if (timedText.length <= SINGLE_PASS_MAX_CHARS) {
-      content = await this.ask(this.models.main, SUMMARY_SYSTEM, `${context}\n\nTranscripción:\n${timedText}`);
+      result = await this.ask('main', SUMMARY_SYSTEM, `${context}\n\nTranscripción:\n${timedText}`);
     } else {
       const chunks = splitIntoChunks(timedText);
       const partials: SummaryContent[] = [];
       // De uno en uno, para no gastar los límites de la suscripción en ráfaga
       for (const [index, chunk] of chunks.entries()) {
-        partials.push(
-          await this.ask(this.models.fast, CHUNK_SYSTEM, `${basics}\n\nFragmento ${index + 1} de ${chunks.length}:\n${chunk}`),
+        const partial = await this.ask(
+          'fast',
+          CHUNK_SYSTEM,
+          `${basics}\n\nFragmento ${index + 1} de ${chunks.length}:\n${chunk}`,
         );
+        partials.push(partial.value);
       }
-      content = await this.ask(
-        this.models.main,
+      result = await this.ask(
+        'main',
         MERGE_SYSTEM,
         `${context}\n\nAnálisis parciales:\n${JSON.stringify(partials, null, 2)}`,
       );
     }
 
-    // Sin reunión anterior no hay nada con lo que comparar, diga lo que diga Claude
+    // Sin reunión anterior no hay nada con lo que comparar, diga lo que diga el modelo
     return {
-      ...content,
-      cambios: previousSummary ? content.cambios : null,
+      ...result.value,
+      cambios: previousSummary ? result.value.cambios : null,
       toneVersions: {},
-      model: this.models.main,
+      model: result.model,
     };
   }
 
-  private ask(model: string, system: string, prompt: string): Promise<SummaryContent> {
-    return generateValidatedJson(this.textGenerator, { model, system, prompt }, summaryContentSchema);
+  private ask(tier: ModelTier, system: string, prompt: string): Promise<{ value: SummaryContent; model: string }> {
+    return generateValidatedJson(this.textGenerator, { tier, system, prompt }, summaryContentSchema);
   }
-}
-
-// Cada segmento de Whisper en una línea con su minuto: "[12:34] texto"
-function toTimedText(transcript: Transcript): string {
-  if (transcript.segments.length === 0) return transcript.text;
-  return transcript.segments.map((segment) => `[${formatTimestamp(segment.startSeconds)}] ${segment.text}`).join('\n');
-}
-
-// "miércoles, 28 de octubre de 2026 (2026-10-28)". El día de la semana ayuda a Claude
-// a convertir "el viernes" en una fecha.
-function describeDate(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0');
-  const isoDate = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return `${dateFormatter.format(date)} (${isoDate})`;
 }
 
 // Solo lo que sirve para comparar, para no alargar el prompt

@@ -2,7 +2,7 @@ import type { DiagramRenderer } from '../ports/diagram-renderer';
 
 export type RenderedDiagram = { ok: true; svg: string } | { ok: false; error: string };
 
-// Para la vista previa mientras el usuario edita: valida y dibuja, sin pedir correcciones a Claude
+// Para la vista previa mientras el usuario edita: valida y dibuja, sin pedir correcciones a la IA
 export class RenderDiagram {
   constructor(private readonly renderer: DiagramRenderer) {}
 

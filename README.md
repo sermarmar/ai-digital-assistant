@@ -1,18 +1,19 @@
 # Asistente de reuniones
 
-Graba desde el navegador el audio de una videollamada (o de cualquier pestaña), lo transcribe con Whisper en tu ordenador y genera con Claude:
+Graba desde el navegador el audio de una videollamada (o de cualquier pestaña), lo transcribe con Whisper en tu ordenador y genera con IA (Babel, el LLM de la empresa, o Claude si Babel no está configurado o no responde):
 
 - un resumen con decisiones, tareas (con responsable, fecha límite y prioridad), temas, bloqueos y riesgos,
 - un esquema en forma de mapa mental, que puedes editar y descargar.
 
-Todo corre en local, sin Docker. El audio no sale de tu ordenador y se borra en cuanto se transcribe. La transcripción sí se guarda en una base de datos SQLite local (`data/reuniones.db`) y se envía a Claude para generar el resumen.
+Todo corre en local, sin Docker. El audio no sale de tu ordenador y se borra en cuanto se transcribe. La transcripción sí se guarda en una base de datos SQLite local (`data/reuniones.db`) y se envía a la IA para generar el resumen.
 
 ## Requisitos
 
 - **Node.js 22** o posterior.
 - **Python 3.10** o posterior (probado con 3.12).
 - **Chrome o Edge de escritorio** para grabar. Firefox y Safari no permiten capturar el audio que se comparte.
-- **Claude**, una de estas dos opciones:
+- **Babel** (opcional): la URL y la clave del proxy LiteLLM de la empresa, las mismas que usa OpenCode. Si las pones en `.env`, Babel es la IA principal.
+- **Claude**, de respaldo (o como única IA si no usas Babel), una de estas dos opciones:
   - Una suscripción Pro o superior y [Claude Code](https://code.claude.com) instalado. Es la opción por defecto y no se paga por uso.
   - Una clave de API de Anthropic, que se paga por token.
 - Unos **2 GB de disco**: dependencias de Node y Python, y medio GB del modelo de Whisper.
@@ -67,8 +68,8 @@ Arranca en esa misma terminal las tres partes de la app:
 
 | Parte | Qué hace | Dirección |
 |---|---|---|
-| `stt` | Transcribe el audio con Whisper | http://127.0.0.1:8000 |
-| `api` | Coordina Whisper y Claude, y guarda las reuniones | http://127.0.0.1:3000 |
+| `stt` | Transcribe el audio con Whisper | http://127.0.0.1:8001 |
+| `api` | Coordina Whisper y la IA, y guarda las reuniones | http://127.0.0.1:3000 |
 | `web` | La página que usas en el navegador | http://localhost:5173 |
 
 Primero arrancan `stt` y `api`, y la web no arranca hasta que los dos responden. La primera vez `stt` descarga el modelo de Whisper a `data/models` y tarda unos minutos.
@@ -90,7 +91,7 @@ set -a; source .env; set +a
 ```
 
 ```bash
-HF_HOME="$PWD/data/models" stt/.venv/bin/uvicorn app.main:app --app-dir stt --host 127.0.0.1 --port 8000
+HF_HOME="$PWD/data/models" stt/.venv/bin/uvicorn app.main:app --app-dir stt --host 127.0.0.1 --port 8001
 ```
 
 **Terminal 2, `api`.** Primero se compila y después se arranca:
@@ -100,8 +101,10 @@ npm run build --prefix api
 ```
 
 ```bash
-node --env-file=.env api/dist/main.js
+NODE_USE_SYSTEM_CA=1 node --env-file=.env api/dist/main.js
 ```
+
+`NODE_USE_SYSTEM_CA=1` hace que Node se fíe de los mismos certificados que el sistema. Hace falta en la red de la empresa para llegar a Babel (ver «Problemas frecuentes»).
 
 **Terminal 3, `web`:**
 
@@ -109,7 +112,7 @@ node --env-file=.env api/dist/main.js
 npm run dev --prefix web
 ```
 
-Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por defecto (8000 y 3000); si los has cambiado en `.env`, usa `scripts/start.sh`.
+Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por defecto (8001 y 3000); si los has cambiado en `.env`, usa `scripts/start.sh`.
 
 ## Uso
 
@@ -130,7 +133,9 @@ Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por
    Si no se comparte audio, la app te avisa y puedes volver a intentarlo.
 
 5. Pulsa **Detener** al acabar. También se para sola si dejas de compartir desde la barra del navegador. Antes de procesar puedes escuchar la grabación, descargarla o descartarla.
-6. Pulsa **Procesar reunión**.
+6. Si quieres, escribe un título y pulsa **Procesar reunión**.
+
+Si no escribes título, la IA le pone uno corto en cuanto termina el resumen (mientras tanto aparece como «Reunión sin título»). Pasa lo mismo al subir un archivo. Las reuniones que ya tenían el título que ponía antes la app («Reunión del 17 dic 2026, 13:31» o el nombre del archivo) lo reciben de la IA al arrancar `api`.
 
 ### Subir un archivo de audio o vídeo
 
@@ -140,25 +145,49 @@ Mientras se transcribe, `api` guarda el archivo en `data/uploads` y `stt` hace o
 
 ### El resultado
 
-La reunión pasa por **Transcribiendo** (Whisper) y **Resumiendo** (Claude) hasta quedar **Lista**. La página se actualiza sola, y puedes cerrarla mientras tanto porque el procesado sigue en `api`. Cuando termina verás:
+La reunión pasa por **Transcribiendo** (Whisper) y **Resumiendo** (la IA) hasta quedar **Lista**. La página se actualiza sola, y puedes cerrarla mientras tanto porque el procesado sigue en `api`. Cuando termina verás:
 
 - **La reunión en 10 segundos**: una frase, tres palabras clave, el semáforo (todo bien, atención o bloqueado) y la reunión en números (duración, decisiones, tareas y bloqueos). Si duró 15 minutos o más y salió como mucho una decisión y dos tareas, te avisa de que **podría haber sido un correo**.
-- **Resumen** en 3 líneas, con **Leer entero** si es más largo. Puedes cambiarle el tono: **Serio** (el de siempre), **Breve** o **Con humor**. Los dos últimos los escribe Claude la primera vez que los eliges (el breve, Haiku; el de humor, Sonnet, porque con Haiku salía con poca gracia) y quedan guardados, así que no se vuelven a gastar.
+- **Resumen** en 3 líneas, con **Leer entero** si es más largo. Puedes cambiarle el tono: **Serio** (el de siempre), **Breve** o **Con humor**. Los dos últimos los escribe la IA la primera vez que los eliges (el breve, con el modelo rápido; el de humor, con el principal, porque con el rápido salía con poca gracia) y quedan guardados, así que no se vuelven a gastar.
 - **Lo que te toca a ti**: elige tu nombre en **Soy** y verás primero solo tus tareas; las del resto, si las pides. La app recuerda tu nombre en el navegador.
 - **Tarjetas** que se deslizan en horizontal, una por tarea (prioridad, responsable o "Sin responsable", fecha límite y contexto) y otra por decisión (por qué, qué se descartó y quién decidió). Cada tarea se puede **marcar como hecha**.
 - **Momentos clave** en una línea de tiempo. Al pulsar uno, o el minuto de una tarea o de un tema, se abre la transcripción en ese punto.
 - Cerrado hasta que lo abras: **bloqueos, riesgos y temas abiertos**, **cambios desde la reunión anterior** (si tiene serie) y **temas con el tiempo dedicado** a cada uno.
-- **Esquema**: un mapa mental con los temas, las decisiones y las tareas. Para que se lea bien, salen como mucho 5 ramas de la raíz, 4 hijos por nodo y 3 niveles; lo que sobra se resume en "y N más". Las tareas van agrupadas por responsable, con su fecha límite y un color por persona (como mucho 3 personas con color; las demás, en "y N personas más") y "Sin responsable" en gris, con una leyenda debajo. Si Mermaid no puede dibujarlo, la app pide a Claude que lo corrija (hasta dos veces). Con **Editar** puedes cambiar el código y ver el resultado mientras escribes.
-- **Transcripción** con marcas de tiempo.
+- **Esquema**: un mapa mental con los temas, las decisiones y las tareas. Para que se lea bien, salen como mucho 5 ramas de la raíz, 4 hijos por nodo y 3 niveles; lo que sobra se resume en "y N más". Las tareas van agrupadas por responsable, con su fecha límite y un color por persona (como mucho 3 personas con color; las demás, en "y N personas más") y "Sin responsable" en gris, con una leyenda debajo. Si Mermaid no puede dibujarlo, la app pide a la IA que lo corrija (hasta dos veces). Con **Editar** puedes cambiar el código y ver el resultado mientras escribes.
 - **Descargas** en Markdown, JSON, SVG y PNG.
-- **Eliminar reunión**, que borra la transcripción, el resumen y el diagrama.
+- **Eliminar reunión**, que borra la transcripción, el resumen, el diagrama y el cuaderno.
+
+### El cuaderno de la reunión
+
+Cada reunión con transcripción se abre como un cuaderno, a la manera de Gemini Notebook, pensado para seguir la reunión leyendo. Tiene cuatro pestañas, y al volver a una sigue donde la dejaste:
+
+- **Huella de voz**, arriba: cuánto se habló a lo largo de la reunión, con los momentos clave marcados. Al pulsar (o recorrerla con las flechas y Enter) se va a ese momento de la transcripción.
+- **Fuente**: la transcripción con su guía (la frase de 10 segundos y las palabras clave) y un buscador que no distingue acentos. Cada salto a un minuto lo marca en amarillo durante unos segundos, y un botón te devuelve a la pestaña de la que venías. Con **A−** y **A+**, junto a las pestañas, se cambia el tamaño del texto, y la app lo recuerda.
+- **Resumen**: lo descrito en el apartado anterior, con una caja para preguntar siempre a mano.
+- **Conversar**: preguntas a la IA sobre la reunión. Responde solo con lo que hay en la transcripción y cada dato lleva un número: al pulsarlo se ve la cita y se va a ese minuto. Una respuesta se puede guardar como nota o copiar, y la conversación queda guardada hasta que la borres.
+- **Studio**: materiales que escribe la IA a partir de la transcripción y que se quedan en el cuaderno. **Presentación** (diapositivas que pasan solas, sin audio), **Infografía** (la reunión en una página, con las cifras en grande, las ideas clave, el plan paso a paso y el siguiente paso; se puede descargar como imagen PNG), **Informe** para quien no estuvo, **Tarjetas** de pregunta y respuesta, **Cuestionario** con explicación de cada respuesta, **Preguntas frecuentes** y **Glosario** (que avisa de las palabras que Whisper parece haber entendido mal). También puedes escribir tus propias notas.
+
+La barra lateral se puede plegar para dejar más sitio.
 
 ### Seguimiento de tareas
 
 - **Tareas pendientes**, en la barra lateral: las de todas las reuniones, con un aviso suave para las que llevan más de 2 semanas sin moverse. Puedes ver solo las tuyas (las de tu nombre en **Soy**) y marcarlas como hechas desde ahí.
 - Al preparar una reunión nueva, si escribes en **Serie** el nombre de una que ya existe, verás **lo que quedó pendiente la última vez** y podrás marcar lo que ya esté hecho.
 
-## Suscripción o API
+## Babel y Claude
+
+Si en `.env` están `BABEL_BASE_URL` y `BABEL_API_KEY`, la app usa **Babel** para todo (resumen, esquema y tonos) y **Claude solo de respaldo**:
+
+- Si Babel no responde (sin red o sin VPN, error del servidor, tiempo agotado) o devuelve algo inservible (vacío, cortado, con caracteres de otro alfabeto o un JSON que no cumple el formato), esa petición la hace Claude.
+- Después de un fallo de Babel, durante 5 minutos todo va directo a Claude, para no esperar a que Babel vuelva a fallar en cada trozo de una reunión larga.
+- Cada vez que pasa a Claude, la terminal de `scripts/start.sh` lo dice y explica el motivo.
+- Debajo del título de la reunión verás qué modelo la resumió: `Babel-LLM` o el de Claude.
+
+Los valores de Babel están en la configuración de OpenCode (`~/.config/opencode/opencode.json`, proveedor `babel-litellm`): `baseURL` va en `BABEL_BASE_URL` y `apiKey` en `BABEL_API_KEY`. Si los dejas vacíos, la app usa solo Claude, como antes.
+
+**Desactivar Claude.** Con `CLAUDE_ENABLED=false` en `.env`, la app usa solo Babel y no hay respaldo: si Babel falla, la reunión queda en error con el motivo, y cuando Babel vuelva puedes pulsar **Continuar** para hacer el resumen sin volver a transcribir. Para activar Claude otra vez, pon `CLAUDE_ENABLED=true` y vuelve a arrancar con `scripts/start.sh`. Al arrancar, la terminal dice qué IA está usando.
+
+## Claude: suscripción o API
 
 | | `subscription` (por defecto) | `api` |
 |---|---|---|
@@ -178,12 +207,16 @@ Algunas notas:
 
 | Variable | Para qué sirve | Por defecto |
 |---|---|---|
+| `BABEL_BASE_URL` | Dirección del proxy de Babel, terminada en `/v1`. Vacía: solo Claude | vacía |
+| `BABEL_API_KEY` | Clave de Babel | vacía |
+| `BABEL_MODEL` | Modelo de Babel | `Babel-LLM` |
+| `CLAUDE_ENABLED` | `false` desactiva Claude: con Babel, sin respaldo | `true` |
 | `CLAUDE_PROVIDER` | `subscription` o `api` | `subscription` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Token de `claude setup-token` (modo `subscription`) | vacío |
 | `ANTHROPIC_API_KEY` | Clave de API (modo `api`) | vacía |
 | `MODEL_FAST` | Modelo para los trozos de reuniones largas | `claude-haiku-5-5` |
 | `MODEL_MAIN` | Modelo para el resumen final y el esquema | `claude-sonnet-5-5` |
-| `STT_URL` | Dirección de `stt`; su puerto es en el que arranca | `http://127.0.0.1:8000` |
+| `STT_URL` | Dirección de `stt`; su puerto es en el que arranca | `http://127.0.0.1:8001` |
 | `WHISPER_MODEL` | `small`, `medium` o `large-v3`: más grande es más preciso y más lento | `small` |
 | `WHISPER_LANGUAGE` | Idioma del audio; si se deja vacío, se detecta solo | `es` |
 | `DATABASE_PATH` | Archivo de SQLite, relativo a la carpeta del proyecto | `./data/reuniones.db` |
@@ -195,22 +228,22 @@ Algunas notas:
 ## Arquitectura
 
 ```
-Navegador ──► web (Vite :5173) ──/api──► api (Node + Fastify :3000) ──► stt (Whisper :8000)
-                                              │                      └──► Claude
+Navegador ──► web (Vite :5173) ──/api──► api (Node + Fastify :3000) ──► stt (Whisper :8001)
+                                              │                      └──► Babel, o Claude de respaldo
                                               └──► data/reuniones.db (SQLite)
 ```
 
 | Parte | Tecnología | Función |
 |---|---|---|
 | `web` | React, TypeScript, Vite, Tailwind, Mermaid | Grabación, resultados, historial y descargas |
-| `api` | Node.js, TypeScript, Fastify, Drizzle, SQLite (`better-sqlite3`), SDK de Claude | Coordina la transcripción y Claude, y guarda las reuniones |
+| `api` | Node.js, TypeScript, Fastify, Drizzle, SQLite (`better-sqlite3`), SDK de Claude | Coordina la transcripción y la IA, y guarda las reuniones |
 | `stt` | Python, FastAPI, faster-whisper | Convierte el audio en texto, en local |
 
 Las tres partes siguen arquitectura hexagonal:
 
 - `domain/`: entidades y reglas, sin dependencias.
 - `application/`: casos de uso y puertos, que son las interfaces de lo que se necesita del exterior.
-- `infrastructure/`: adaptadores que implementan esos puertos (SQLite, Whisper, Claude, HTTP…).
+- `infrastructure/`: adaptadores que implementan esos puertos (SQLite, Whisper, Babel, Claude, HTTP…).
 - `main.ts` / `main.py` / `main.tsx`: el único sitio donde se conecta todo.
 
 Las reglas detalladas están en [CLAUDE.md](CLAUDE.md).
@@ -241,7 +274,7 @@ npm run db:generate --prefix api
 
 - Todo se guarda en la carpeta `data/`: la base de datos (`reuniones.db`), el modelo de Whisper (`models/`) y, solo mientras se transcribe, el archivo subido (`uploads/`).
 - **El audio no se guarda**: se borra en cuanto se transcribe. Si `api` se para a medias, se borra al volver a arrancar.
-- La **transcripción se envía a Anthropic** para generar el resumen. Tenlo en cuenta con reuniones confidenciales y elimina las que no necesites.
+- La **transcripción se envía a la IA** para generar el resumen: al proxy de Babel de la empresa (en Azure) si está configurado y, si falla o no lo está, a Anthropic. Tenlo en cuenta con reuniones confidenciales y elimina las que no necesites.
 - En España y la UE (RGPD) tienes que informar a las personas que grabas y obtener su consentimiento.
 - Para **borrar todas las reuniones** de forma irreversible, para la app y borra la base de datos (en el siguiente arranque se crea vacía):
 
@@ -263,10 +296,18 @@ npm run db:generate --prefix api
 
 **«Se ha alcanzado el límite de uso de Claude»**: has gastado el límite de tu plan en este periodo. Espera a que se renueve o cambia al modo `api`.
 
+**En la terminal sale «Babel ha fallado; se usa Claude…»**: la app sigue funcionando con Claude, y el motivo va al final del mensaje. «No se ha podido conectar con Babel» suele ser falta de red o de VPN. «Error 401» quiere decir que la clave de `BABEL_API_KEY` no vale: cópiala otra vez de la configuración de OpenCode. Si siempre falla y prefieres no esperar, deja vacías `BABEL_BASE_URL` y `BABEL_API_KEY` y la app usará solo Claude.
+
+**«Node no se fía del certificado» o `SELF_SIGNED_CERT_IN_CHAIN` al llamar a Babel**: la red de la empresa inspecciona el tráfico (Netskope) y firma los certificados con su propia CA. Windows la conoce porque la instala TI, pero Node no. `scripts/start.sh` ya arranca `api` con `NODE_USE_SYSTEM_CA=1` para que use los certificados del sistema; si arrancas `api` a mano, añádelo tú (ver «Arrancar cada parte por separado»). No desactives la comprobación de certificados (`NODE_TLS_REJECT_UNAUTHORIZED=0`): dejaría la conexión al descubierto.
+
+**Con Claude desactivado, la reunión queda en error («No se ha podido conectar con Babel» u otro motivo)**: no hay respaldo, así que el fallo de Babel llega a la reunión. Cuando Babel vuelva, pulsa **Continuar**: hace el resumen sin volver a transcribir. Si quieres respaldo, pon `CLAUDE_ENABLED=true` y vuelve a arrancar.
+
 **La transcripción tarda mucho**: Whisper corre en la CPU. Con el modelo `small` en un Intel Core i7 de 6 núcleos tarda aproximadamente el 70 % de la duración del audio: una reunión de una hora tarda unos 40 minutos. `medium` y `large-v3` son más precisos pero bastante más lentos.
 
 **Al arrancar se queda en «Esperando a que arranquen api y stt»**: la primera vez `stt` descarga el modelo de Whisper y tarda unos minutos. La web no arranca hasta que `api` y `stt` responden; si alguno se cae al arrancar, el script dice cuál, para el resto y el motivo queda en los mensajes de encima.
 
+**El log de `stt` se llena de `GET /health` y `GET /v1/models 404`**: es otro programa buscando un servidor de modelos local, por ejemplo OpenCode. Suelen probar el puerto 8000, por eso `stt` usa el 8001. Si te pasa en otro puerto, cambia el de `STT_URL` en `.env`. No afecta a la transcripción.
+
 **Aparece «Aborted!» en la terminal**: es `stt`, que ha recibido Ctrl+C mientras cargaba el modelo de Whisper. Solo pasa al parar la app mientras arranca; no es un fallo.
 
-**`address already in use` (EADDRINUSE) al arrancar**: otro programa usa el puerto 3000 o el 8000 (por ejemplo, Docker Desktop con los contenedores de la versión anterior). Cierra ese programa o cambia `API_PORT` o el puerto de `STT_URL` en `.env`. Si el 5173 está ocupado, Vite usa el siguiente libre y te lo dice en la terminal.
+**`address already in use` (EADDRINUSE) al arrancar**: otro programa usa el puerto 3000 o el 8001 (por ejemplo, Docker Desktop con los contenedores de la versión anterior retiene el 3000). Cierra ese programa o cambia `API_PORT` o el puerto de `STT_URL` en `.env`. Si el 5173 está ocupado, Vite usa el siguiente libre y te lo dice en la terminal.

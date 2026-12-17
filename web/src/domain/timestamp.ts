@@ -1,4 +1,4 @@
-// Minutos de la reunión tal como los devuelve Claude: "m:ss" desde el inicio (en reuniones de
+// Minutos de la reunión tal como los devuelve la IA: "m:ss" desde el inicio (en reuniones de
 // más de una hora los minutos pasan de 59, "75:04"). También acepta "h:mm:ss".
 
 /** "1:15" → 75; "75:04" → 4504; "1:02:03" → 3723. null si no tiene ese formato. */

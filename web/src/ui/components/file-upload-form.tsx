@@ -25,8 +25,8 @@ export function FileUploadForm({ enabled, series, onUploaded }: FileUploadFormPr
     setError(null);
     setUploading(true);
     try {
-      const fallbackTitle = file.name.replace(/\.[^.]+$/, '');
-      onUploaded(await uploadMeeting.execute(title || fallbackTitle, series, file, file.name));
+      // Sin título, la IA le pone uno al terminar el resumen
+      onUploaded(await uploadMeeting.execute(title, series, file, file.name));
     } catch (uploadError) {
       setError(errorMessage(uploadError));
       setUploading(false);
@@ -47,7 +47,7 @@ export function FileUploadForm({ enabled, series, onUploaded }: FileUploadFormPr
       </p>
       <input
         type="text"
-        placeholder="Título (opcional)"
+        placeholder="Título (opcional: si lo dejas vacío, lo pone la IA)"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"

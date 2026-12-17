@@ -15,10 +15,7 @@ const TONE_INSTRUCTIONS: Record<RewrittenTone, string> = {
 // lo escribe el modelo rápido; el de humor, el principal, porque con el rápido salía con
 // poca gracia. Cada tono se pide una sola vez por reunión y luego queda guardado.
 export class SummaryRewriter {
-  constructor(
-    private readonly textGenerator: TextGenerator,
-    private readonly models: { fast: string; main: string },
-  ) {}
+  constructor(private readonly textGenerator: TextGenerator) {}
 
   async rewrite(summary: Summary, tone: RewrittenTone, language: string): Promise<string> {
     const essentials = { titular: summary.titular, resumen: summary.resumen, bloqueos: summary.bloqueos };
@@ -36,8 +33,8 @@ export class SummaryRewriter {
             })),
           }
         : essentials;
-    const text = await this.textGenerator.generate({
-      model: tone === 'humor' ? this.models.main : this.models.fast,
+    const { text } = await this.textGenerator.generate({
+      tier: tone === 'humor' ? 'main' : 'fast',
       system: REWRITE_SYSTEM,
       prompt: `${TONE_INSTRUCTIONS[tone]}\nEscribe en el idioma del resumen (código: ${language}).\n\nResumen:\n${JSON.stringify(content, null, 2)}`,
     });

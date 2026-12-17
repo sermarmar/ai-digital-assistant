@@ -23,8 +23,8 @@ type TaskRow = typeof tasks.$inferSelect;
 export class SqliteMeetingRepository implements MeetingRepository {
   constructor(private readonly db: Database) {}
 
-  async create({ title, series }: Pick<Meeting, 'title' | 'series'>): Promise<Meeting> {
-    const [row] = await this.db.insert(meetings).values({ title, series }).returning();
+  async create({ title, titleIsProvisional, series }: Pick<Meeting, 'title' | 'titleIsProvisional' | 'series'>): Promise<Meeting> {
+    const [row] = await this.db.insert(meetings).values({ title, titleIsProvisional, series }).returning();
     if (!row) throw new Error('SQLite no ha devuelto la reunión creada');
     return toMeeting(row);
   }
@@ -155,6 +155,7 @@ function toMeeting(row: MeetingRow): Meeting {
   return {
     id: row.id,
     title: row.title,
+    titleIsProvisional: row.titleIsProvisional,
     series: row.series,
     createdAt: row.createdAt,
     durationSeconds: row.durationSeconds,

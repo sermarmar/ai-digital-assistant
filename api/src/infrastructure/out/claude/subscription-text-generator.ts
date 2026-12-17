@@ -3,6 +3,8 @@ import { query, type SDKAssistantMessageError } from '@anthropic-ai/claude-agent
 import {
   TextGenerationError,
   UsageLimitError,
+  type GeneratedText,
+  type ModelTier,
   type TextGenerationRequest,
   type TextGenerator,
 } from '../../../application/ports/out/text-generator.js';
@@ -16,7 +18,10 @@ const SUBPROCESS_ENV_VARS = ['PATH', 'HOME', 'USER', 'TMPDIR', 'LANG', 'CLAUDE_C
 // El Agent SDK es Claude Code como librería; aquí se usa como simple generador de texto.
 // Se autentica con CLAUDE_CODE_OAUTH_TOKEN o, si está vacío, con el login de Claude Code de este ordenador.
 export class SubscriptionTextGenerator implements TextGenerator {
-  async generate({ model, system, prompt }: TextGenerationRequest): Promise<string> {
+  constructor(private readonly models: Record<ModelTier, string>) {}
+
+  async generate({ tier, system, prompt }: TextGenerationRequest): Promise<GeneratedText> {
+    const model = this.models[tier];
     const messages = query({
       prompt,
       options: {
@@ -37,7 +42,7 @@ export class SubscriptionTextGenerator implements TextGenerator {
         assistantError = message.error;
       }
       if (message.type === 'result') {
-        if (message.subtype === 'success' && !message.is_error) return message.result;
+        if (message.subtype === 'success' && !message.is_error) return { text: message.result, model };
         throw toTextGenerationError(assistantError, message);
       }
     }

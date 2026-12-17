@@ -36,7 +36,7 @@ export function KeyMomentsTimeline({ moments, durationSeconds, onJumpTo }: KeyMo
               key={`${index}-${point.minuto}`}
               type="button"
               disabled={!onJumpTo}
-              title={`${formatClock(point.seconds)} · ${point.texto}`}
+              title={`Minuto ${formatClock(point.seconds)}: ${point.texto}`}
               aria-label={`Momento ${index + 1}, ${formatClock(point.seconds)}: ${point.texto}`}
               onClick={() => onJumpTo?.(point.seconds)}
               style={{ left: `${(point.seconds / total) * 100}%` }}
@@ -46,7 +46,7 @@ export function KeyMomentsTimeline({ moments, durationSeconds, onJumpTo }: KeyMo
             </button>
           ))}
         </div>
-        <div className="mt-1 flex justify-between font-mono text-xs text-slate-400 tabular-nums">
+        <div className="mt-1 flex justify-between text-xs font-bold text-slate-400 tabular-nums">
           <span>{formatClock(0)}</span>
           <span>{formatClock(total)}</span>
         </div>
@@ -64,7 +64,7 @@ export function KeyMomentsTimeline({ moments, durationSeconds, onJumpTo }: KeyMo
               <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-800">
                 {index + 1}
               </span>
-              <span className="shrink-0 font-mono text-xs leading-5 text-slate-400 tabular-nums">
+              <span className="shrink-0 text-xs leading-5 font-bold text-slate-400 tabular-nums">
                 {formatClock(point.seconds)}
               </span>
               <span className="text-slate-700">{point.texto}</span>

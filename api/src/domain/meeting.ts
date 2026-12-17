@@ -9,6 +9,11 @@ export interface Meeting {
   id: string;
   title: string;
   /**
+   * true si nadie le ha puesto título todavía: se creó sin él (lleva «Reunión sin título») o antes
+   * de que lo pusiera la IA. La IA lo cambia por uno de verdad en cuanto hay resumen.
+   */
+  titleIsProvisional: boolean;
+  /**
    * Nombre que comparten las reuniones que van seguidas (un proyecto, una daily...).
    * Si la hay, el resumen se compara con la reunión anterior de la misma serie.
    */

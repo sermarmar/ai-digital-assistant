@@ -4,12 +4,12 @@ import type { RewrittenTone, Summary, TaskStatus, TrackedTask } from '../../../d
 import type { Transcript } from '../../../domain/transcript.js';
 
 export type MeetingChanges = Partial<
-  Pick<Meeting, 'status' | 'language' | 'durationSeconds' | 'errorMessage'>
+  Pick<Meeting, 'title' | 'titleIsProvisional' | 'status' | 'language' | 'durationSeconds' | 'errorMessage'>
 >;
 
 export interface MeetingRepository {
   /** Crea la reunión en estado "transcribiendo". */
-  create(meeting: Pick<Meeting, 'title' | 'series'>): Promise<Meeting>;
+  create(meeting: Pick<Meeting, 'title' | 'titleIsProvisional' | 'series'>): Promise<Meeting>;
   update(meetingId: string, changes: MeetingChanges): Promise<void>;
   saveTranscript(meetingId: string, transcript: Transcript): Promise<void>;
   saveSummary(meetingId: string, summary: Summary): Promise<void>;

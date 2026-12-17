@@ -1,7 +1,7 @@
 import { isLegacySummary, type MeetingDetail, type Topic } from './meeting';
 import { parseTimestamp } from './timestamp';
 
-// "La reunión en números". Se calcula aquí a partir del resumen, en vez de pedírselo a Claude,
+// "La reunión en números". Se calcula aquí a partir del resumen, en vez de pedírselo a la IA,
 // para que las cifras cuadren siempre con lo que se ve.
 export interface MeetingStats {
   durationSeconds: number | null;

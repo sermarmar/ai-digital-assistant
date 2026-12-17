@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RecordingSession } from '../../application/ports/audio-capture';
-import { formatClock, formatDate } from '../../application/format';
+import { formatClock } from '../../application/format';
+import type { LiveCaptions, LiveCaptionsRun } from '../../application/use-cases/follow-live-captions';
 import type { Meeting } from '../../domain/meeting';
 import { errorMessage } from '../errors';
 import { useServices } from '../services';
+import { LiveCaptionsBox } from './live-captions';
 import { Spinner } from './spinner';
 
 type Phase =
@@ -23,15 +25,18 @@ interface RecorderProps {
 }
 
 export function Recorder({ enabled, series, onUploaded, onRecordingChange }: RecorderProps) {
-  const { startRecording, uploadMeeting } = useServices();
+  const { startRecording, uploadMeeting, followLiveCaptions } = useServices();
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const [includeMicrophone, setIncludeMicrophone] = useState(true);
+  const [showCaptions, setShowCaptions] = useState(true);
+  const [captions, setCaptions] = useState<LiveCaptions | null>(null);
   const [title, setTitle] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
   // La sesión y la hora de inicio se guardan en refs porque las usa el aviso de
   // "dejar de compartir", que llega fuera del ciclo de render de React
   const sessionRef = useRef<RecordingSession | null>(null);
+  const captionsRef = useRef<LiveCaptionsRun | null>(null);
   const startedAtRef = useRef(0);
 
   const busy = phase.name === 'starting' || phase.name === 'recording' || phase.name === 'stopping';
@@ -57,8 +62,20 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
     if (audioUrl) URL.revokeObjectURL(audioUrl);
   }, [audioUrl]);
 
-  // Si el componente desaparece a mitad de grabación, se libera la captura
-  useEffect(() => () => void sessionRef.current?.stop(), []);
+  // Si el componente desaparece a mitad de grabación, se libera la captura y se dejan los subtítulos
+  useEffect(
+    () => () => {
+      void sessionRef.current?.stop();
+      captionsRef.current?.cancel();
+    },
+    [],
+  );
+
+  function closeCaptions() {
+    captionsRef.current?.cancel();
+    captionsRef.current = null;
+    setCaptions(null);
+  }
 
   async function start() {
     setError(null);
@@ -68,6 +85,8 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
       sessionRef.current = session;
       startedAtRef.current = Date.now();
       session.onInterrupted(() => void stop());
+      closeCaptions();
+      if (showCaptions) captionsRef.current = followLiveCaptions.start(session, setCaptions);
       setElapsedSeconds(0);
       setPhase({ name: 'recording', hasMicrophone: session.hasMicrophone });
     } catch (startError) {
@@ -81,8 +100,11 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
     if (!session) return;
     sessionRef.current = null;
     setPhase({ name: 'stopping' });
+    // Los subtítulos terminan con lo que falte por transcribir, sin hacer esperar a la grabación
+    void captionsRef.current?.finish();
     const audio = await session.stop();
-    setTitle(`Reunión del ${formatDate(new Date(startedAtRef.current))}`);
+    // Vacío: si no se escribe ninguno, la IA le pone título al terminar el resumen
+    setTitle('');
     setPhase({
       name: 'recorded',
       audio,
@@ -104,7 +126,9 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
   }
 
   function discard() {
-    if (window.confirm('¿Descartar la grabación? No se podrá recuperar.')) setPhase({ name: 'idle' });
+    if (!window.confirm('¿Descartar la grabación? No se podrá recuperar.')) return;
+    closeCaptions();
+    setPhase({ name: 'idle' });
   }
 
   return (
@@ -119,6 +143,15 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
               className="size-4 accent-indigo-600"
             />
             Grabar también mi micrófono
+          </label>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={showCaptions}
+              onChange={(event) => setShowCaptions(event.target.checked)}
+              className="size-4 accent-indigo-600"
+            />
+            Ver subtítulos en directo mientras grabo
           </label>
           <div className="flex items-center gap-3">
             <button
@@ -141,7 +174,7 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
             <span className="size-3 animate-pulse rounded-full bg-rose-600" />
             Grabando
           </span>
-          <span className="font-mono text-lg text-slate-800 tabular-nums">{formatClock(elapsedSeconds)}</span>
+          <span className="font-display text-2xl font-semibold text-slate-900 tabular-nums">{formatClock(elapsedSeconds)}</span>
           <button
             type="button"
             disabled={phase.name === 'stopping'}
@@ -159,6 +192,8 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
         </div>
       )}
 
+      {captions && phase.name !== 'idle' && phase.name !== 'starting' && <LiveCaptionsBox captions={captions} />}
+
       {(phase.name === 'recorded' || phase.name === 'uploading') && (
         <div className="space-y-4">
           <p className="text-sm text-slate-600">
@@ -166,9 +201,10 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
           </p>
           <audio controls src={phase.url} className="w-full" />
           <label className="block text-sm font-medium text-slate-700">
-            Título
+            Título (opcional)
             <input
               type="text"
+              placeholder="Si lo dejas vacío, la IA le pondrá uno al resumir"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"

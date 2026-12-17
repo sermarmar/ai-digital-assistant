@@ -2,6 +2,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import {
   TextGenerationError,
   UsageLimitError,
+  type GeneratedText,
+  type ModelTier,
   type TextGenerationRequest,
   type TextGenerator,
 } from '../../../application/ports/out/text-generator.js';
@@ -10,15 +12,18 @@ import {
 export class ApiTextGenerator implements TextGenerator {
   private readonly client: Anthropic;
 
-  constructor(apiKey: string) {
+  constructor(
+    apiKey: string,
+    private readonly models: Record<ModelTier, string>,
+  ) {
     this.client = new Anthropic({ apiKey });
   }
 
-  async generate({ model, system, prompt }: TextGenerationRequest): Promise<string> {
+  async generate({ tier, system, prompt }: TextGenerationRequest): Promise<GeneratedText> {
     let response: Anthropic.Beta.BetaMessage;
     try {
       response = await this.client.beta.messages.create({
-        model,
+        model: this.models[tier],
         max_tokens: 16000,
         system,
         messages: [{ role: 'user', content: prompt }],
@@ -42,8 +47,8 @@ export class ApiTextGenerator implements TextGenerator {
       throw new TextGenerationError('La respuesta de Claude se ha cortado por ser demasiado larga.');
     }
 
-    return response.content
-      .flatMap((block) => (block.type === 'text' ? [block.text] : []))
-      .join('');
+    const text = response.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
+    // response.model es el que ha contestado de verdad (puede ser otro si ha actuado el fallback de Anthropic)
+    return { text, model: response.model };
   }
 }
