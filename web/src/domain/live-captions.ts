@@ -39,11 +39,12 @@ export interface WindowResult {
   keepAudioFrom: number;
 }
 
-// Con ventanas más largas, Whisper ya tiene contexto de sobra: se deja de enviar lo confirmado
-const CONTEXT_SECONDS = 6;
+// A partir de aquí se deja de enviar lo confirmado. Whisper tarda más cuanto más larga es la
+// ventana (en CPU, de 3 a 10 s de audio va de unos 2,5 a 4 s), y el contexto ya le llega como texto
+const CONTEXT_SECONDS = 3;
 // Si alguien habla sin parar y las hipótesis no llegan a coincidir, la ventana crecería sin límite:
 // a partir de aquí se confirma todo menos las últimas palabras
-const MAX_WINDOW_SECONDS = 12;
+const MAX_WINDOW_SECONDS = 10;
 const WORDS_LEFT_WHEN_FORCED = 2;
 // En silencio se guarda solo el último segundo, por si alguien empieza a hablar justo al final
 const SILENCE_TAIL_SECONDS = 1;
@@ -146,8 +147,9 @@ export interface CaptionLine {
 const SENTENCE_END = /[.?!…]["»”)]*$/;
 const CLAUSE_END = /[,;:]$/;
 const PAUSE_SECONDS = 1.5;
-const COMFORTABLE_LINE_CHARS = 80;
-const MAX_LINE_CHARS = 140;
+// Pasado este largo, se corta en la siguiente coma; y si no la hay, como mucho en MAX_LINE_CHARS
+const COMFORTABLE_LINE_CHARS = 60;
+const MAX_LINE_CHARS = 160;
 
 /** Las últimas líneas: una por frase, o antes si hay una pausa o la frase es muy larga. */
 export function captionLines(track: CaptionTrack, maxLines: number): CaptionLine[] {

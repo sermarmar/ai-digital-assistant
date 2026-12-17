@@ -87,6 +87,9 @@ export class LiveCaptionsRun {
     }
     if (this.state !== 'finishing') return;
     this.track = confirmAll(this.track);
+    if (this.problem) {
+      this.problem = 'Los subtítulos se han quedado sin terminar porque no respondía el servicio de transcripción. La grabación está completa.';
+    }
     this.state = 'finished';
     this.onChange(this.snapshot());
   }
@@ -132,7 +135,7 @@ export class LiveCaptionsRun {
         this.lagging = audio.endSeconds - endSeconds > LAGGING_SECONDS;
       } catch (error) {
         if (this.state === 'cancelled') return;
-        const reason = error instanceof Error ? error.message : String(error);
+        const reason = (error instanceof Error ? error.message : String(error)).replace(/\.$/, '');
         this.problem = `Ahora no llegan los subtítulos (${reason}). Se vuelve a intentar sola; la grabación sigue igual.`;
         this.retryAt = Date.now() + RETRY_AFTER_MS;
         audio.dropBefore(audio.endSeconds - KEEP_WHILE_FAILING_SECONDS);

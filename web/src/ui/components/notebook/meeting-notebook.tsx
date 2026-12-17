@@ -3,7 +3,8 @@ import type { MeetingDetail, Transcript } from '../../../domain/meeting';
 import { suggestedQuestions, type NotebookItem } from '../../../domain/notebook';
 import { prefersReducedMotion } from '../../motion';
 import { useServices } from '../../services';
-import { ChatIcon, ChevronLeftIcon, SourceIcon, StudioIcon, SummaryIcon, TextBiggerIcon, TextSmallerIcon } from '../icons';
+import { ChatIcon, ChevronLeftIcon, SourceIcon, StudioIcon, SummaryIcon } from '../icons';
+import { TextSizeControl } from '../text-size-control';
 import { ChatPanel, QuestionComposer } from './chat-panel';
 import { SourcePanel, type TranscriptFocus } from './source-panel';
 import { StudioPanel } from './studio-panel';
@@ -204,40 +205,5 @@ function TabPanel({ tab, active, children }: { tab: Tab; active: Tab; children: 
     >
       {children}
     </section>
-  );
-}
-
-function TextSizeControl({
-  canShrink,
-  canGrow,
-  onChange,
-}: {
-  canShrink: boolean;
-  canGrow: boolean;
-  onChange: (step: 1 | -1) => void;
-}) {
-  return (
-    <div role="group" aria-label="Tamaño del texto" className="flex shrink-0 items-center rounded-full bg-slate-100 p-0.5 ring-1 ring-slate-200">
-      <button
-        type="button"
-        disabled={!canShrink}
-        onClick={() => onChange(-1)}
-        aria-label="Texto más pequeño"
-        title="Texto más pequeño"
-        className="rounded-full p-1.5 text-slate-700 hover:bg-white disabled:opacity-35"
-      >
-        <TextSmallerIcon className="size-4" />
-      </button>
-      <button
-        type="button"
-        disabled={!canGrow}
-        onClick={() => onChange(1)}
-        aria-label="Texto más grande"
-        title="Texto más grande"
-        className="rounded-full p-1.5 text-slate-700 hover:bg-white disabled:opacity-35"
-      >
-        <TextBiggerIcon className="size-5" />
-      </button>
-    </div>
   );
 }
