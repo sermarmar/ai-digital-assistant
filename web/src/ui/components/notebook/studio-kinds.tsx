@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 import type { NotebookItemKind } from '../../../domain/notebook';
-import { CardsIcon, FaqIcon, GlossaryIcon, InfographicIcon, NoteIcon, QuizIcon, ReportIcon, SlidesIcon } from '../icons';
+import { CardsIcon, FaqIcon, GlossaryIcon, InfographicIcon, MindmapIcon, NoteIcon, QuizIcon, ReportIcon, SlidesIcon } from '../icons';
 
 export interface KindInfo {
   label: string;
@@ -15,6 +15,29 @@ export interface KindInfo {
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   /** Lo que se ve mientras la IA lo escribe. */
   creating: string;
+}
+
+/** El mapa mental no es un material del cuaderno (se guarda con la reunión), pero se crea igual, desde Studio. */
+export const MINDMAP_INFO: KindInfo = {
+  label: 'Mapa mental',
+  hint: 'Los temas de la reunión en un árbol que se despliega',
+  color: 'var(--color-menta)',
+  ink: 'white',
+  Icon: MindmapIcon,
+  creating: 'Dibujando el mapa mental',
+};
+
+/** El icono de un material sobre su color, como en los botones de Studio. */
+export function InfoBadge({ info }: { info: KindInfo }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{ background: info.badge ?? info.color, color: info.ink }}
+      className="flex size-8 shrink-0 items-center justify-center rounded-xl"
+    >
+      <info.Icon className="size-[18px]" />
+    </span>
+  );
 }
 
 export const KIND_INFO: Record<NotebookItemKind, KindInfo> = {

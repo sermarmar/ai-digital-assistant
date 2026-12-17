@@ -50,7 +50,7 @@ export const CardsIcon = (p: P) => <Icon {...p}><rect x="7" y="6" width="13" hei
 export const QuizIcon = (p: P) => <Icon {...p}><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="M7.5 9.5l1.5 1.5 2.5-3M14 9.5h3M7.5 15.5h2.5M14 15.5h3" /></Icon>;
 export const GlossaryIcon = (p: P) => <Icon {...p}><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z" /><path d="M5 18a2 2 0 0 1 2-2h11.5M9 12.5l2-5.5 2 5.5M9.7 10.8h2.6" /></Icon>;
 export const SlidesIcon = (p: P) => <Icon {...p}><rect x="3.5" y="4.5" width="17" height="12" rx="2" /><path d="M12 16.5v3.5M8.5 20h7M8 12.5l2.5-3 2 2 3-3.5" /></Icon>;
-export const MindmapIcon = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="2.5" /><circle cx="5" cy="6" r="1.8" /><circle cx="19" cy="6" r="1.8" /><circle cx="5" cy="18" r="1.8" /><circle cx="19" cy="18" r="1.8" /><path d="M10 10.5 6.4 7.2M14 10.5l3.6-3.3M10 13.5l-3.6 3.3M14 13.5l3.6 3.3" /></Icon>;
+export const MindmapIcon = (p: P) => <Icon {...p}><rect x="2.5" y="9.5" width="6.5" height="5" rx="1.6" /><rect x="15" y="3.5" width="6.5" height="5" rx="1.6" /><rect x="15" y="15.5" width="6.5" height="5" rx="1.6" /><path d="M9 12h2c.9 0 1.5-.6 1.5-1.5V7.5c0-.9.6-1.5 1.5-1.5h1M11 12c.9 0 1.5.6 1.5 1.5v3c0 .9.6 1.5 1.5 1.5h1" /></Icon>;
 export const NoteIcon = (p: P) => <Icon {...p}><path d="M5 4.5h14v10l-5 5H5z" /><path d="M14 19.5v-5h5M8.5 9h7M8.5 12.5h4" /></Icon>;
 
 // Studio: infografía y los dibujos de sus bloques
@@ -65,3 +65,9 @@ export const TargetIcon = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="8.5"
 export const MoneyIcon = (p: P) => <Icon {...p}><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></Icon>;
 export const ArrowRightIcon = (p: P) => <Icon {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>;
 export const DownloadIcon = (p: P) => <Icon {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></Icon>;
+
+// Mapa mental: los controles del lienzo
+export const MinusIcon = (p: P) => <Icon {...p}><path d="M5 12h14" /></Icon>;
+export const ExpandAllIcon = (p: P) => <Icon {...p}><path d="M7 9.5 12 4.5l5 5M7 14.5l5 5 5-5" /></Icon>;
+export const CollapseAllIcon = (p: P) => <Icon {...p}><path d="M7 4.5l5 5 5-5M7 19.5l5-5 5 5" /></Icon>;
+export const FitIcon = (p: P) => <Icon {...p}><path d="M4 9V5.5C4 4.7 4.7 4 5.5 4H9M15 4h3.5c.8 0 1.5.7 1.5 1.5V9M20 15v3.5c0 .8-.7 1.5-1.5 1.5H15M9 20H5.5c-.8 0-1.5-.7-1.5-1.5V15" /></Icon>;

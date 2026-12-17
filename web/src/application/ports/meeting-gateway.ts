@@ -18,9 +18,9 @@ export interface MeetingGateway {
   delete(meetingId: string): Promise<void>;
   /** El resumen reescrito en ese tono (si no estaba hecho, api se lo pide a la IA). */
   rewriteSummary(meetingId: string, tone: RewrittenTone): Promise<string>;
-  fixDiagram(meetingId: string, mermaidCode: string, parseError: string): Promise<Diagram>;
+  /** La IA dibuja el mapa mental a partir del resumen y api lo guarda (sustituye al anterior). */
+  createDiagram(meetingId: string): Promise<Diagram>;
   /** Las tareas pendientes de todas las reuniones, primero las que llevan más tiempo sin cambiar. */
   listPendingTasks(): Promise<PendingTask[]>;
   updateTaskStatus(taskId: string, status: TaskStatus): Promise<void>;
-  saveDiagram(meetingId: string, mermaidCode: string): Promise<Diagram>;
 }

@@ -8,6 +8,7 @@ import {
   withTasksBranch,
 } from '../../domain/mindmap.js';
 import type { Summary } from '../../domain/summary.js';
+import { InvalidModelResponseError } from '../errors.js';
 import type { TextGenerator } from '../ports/out/text-generator.js';
 import { stripCodeFence } from './model-output.js';
 
@@ -22,8 +23,6 @@ Reglas:
 - Como mucho ${MAX_FIRST_LEVEL - 1} ramas saliendo de la raíz y ${MAX_CHILDREN} hijos por nodo; si hay más, agrupa o quédate con lo más importante.
 - Sangría de 2 espacios por nivel y como mucho ${MAX_DEPTH} niveles por debajo de la raíz.
 - Textos cortos (6 palabras como mucho) y sin paréntesis, corchetes, llaves, comillas ni dos puntos.`;
-
-const FIX_SYSTEM = `Recibes código Mermaid de tipo mindmap que no es válido y el error que da al analizarlo. Devuelves únicamente el código corregido, sin explicaciones ni bloques de código. Mantén el contenido y cambia solo lo necesario para que sea válido. Deja como están las líneas que empiezan por ::: (son las clases de color del nodo anterior).`;
 
 export class DiagramGenerator {
   constructor(private readonly textGenerator: TextGenerator) {}
@@ -48,17 +47,8 @@ export class DiagramGenerator {
       root = parseMindmap(code);
     }
 
-    // Si sigue sin entenderse, se guarda tal cual: la web lo valida y pide que lo corrijan
-    const mermaidCode = root ? serializeMindmap(withTasksBranch(root, summary.tareas)) : code;
-    return { type: 'mindmap', mermaidCode };
-  }
-
-  async fix(mermaidCode: string, parseError: string): Promise<Diagram> {
-    const { text } = await this.textGenerator.generate({
-      tier: 'main',
-      system: FIX_SYSTEM,
-      prompt: `Error:\n${parseError}\n\nCódigo:\n${mermaidCode}`,
-    });
-    return { type: 'mindmap', mermaidCode: stripCodeFence(text) };
+    // Si sigue sin entenderse, no se guarda: el usuario puede volver a pedirlo desde Studio
+    if (!root) throw new InvalidModelResponseError('el mapa mental no tiene la forma de un mindmap de Mermaid');
+    return { type: 'mindmap', mermaidCode: serializeMindmap(withTasksBranch(root, summary.tareas)) };
   }
 }

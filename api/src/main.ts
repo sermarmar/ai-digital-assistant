@@ -14,9 +14,9 @@ import { ClearChat } from './application/use-cases/clear-chat.js';
 import { CreateStudioItem } from './application/use-cases/create-studio-item.js';
 import { DeleteMeeting } from './application/use-cases/delete-meeting.js';
 import { DeleteNotebookItem } from './application/use-cases/delete-notebook-item.js';
+import { CreateMindmap } from './application/use-cases/create-mindmap.js';
 import { FailInterruptedMeetings } from './application/use-cases/fail-interrupted-meetings.js';
 import { NameProvisionalMeetings } from './application/use-cases/name-provisional-meetings.js';
-import { FixDiagram } from './application/use-cases/fix-diagram.js';
 import { GetChat } from './application/use-cases/get-chat.js';
 import { GetMeeting } from './application/use-cases/get-meeting.js';
 import { ListMeetings } from './application/use-cases/list-meetings.js';
@@ -27,7 +27,6 @@ import { ResumeMeeting } from './application/use-cases/resume-meeting.js';
 import { RewriteSummary } from './application/use-cases/rewrite-summary.js';
 import { SaveNote } from './application/use-cases/save-note.js';
 import { TranscribeLiveAudio } from './application/use-cases/transcribe-live-audio.js';
-import { UpdateDiagram } from './application/use-cases/update-diagram.js';
 import { UpdateTaskStatus } from './application/use-cases/update-task-status.js';
 import { loadEnv, type Env } from './config/env.js';
 import { buildHttpServer } from './infrastructure/in/http/server.js';
@@ -66,7 +65,7 @@ const summaryRewriter = new SummaryRewriter(textGenerator);
 const meetingChat = new MeetingChat(textGenerator);
 const studioWriter = new StudioWriter(textGenerator);
 const titler = new MeetingTitler(meetingRepository, textGenerator);
-const analyzer = new MeetingAnalyzer(meetingRepository, summarizer, diagramGenerator, titler, logger);
+const analyzer = new MeetingAnalyzer(meetingRepository, summarizer, titler, logger);
 
 const useCases = {
   checkHealth: new CheckHealth(databaseProbe),
@@ -75,8 +74,7 @@ const useCases = {
   deleteMeeting: new DeleteMeeting(meetingRepository),
   processMeeting: new ProcessMeeting(meetingRepository, audioStore, transcriber, analyzer, logger),
   resumeMeeting: new ResumeMeeting(meetingRepository, analyzer),
-  fixDiagram: new FixDiagram(meetingRepository, diagramGenerator),
-  updateDiagram: new UpdateDiagram(meetingRepository),
+  createMindmap: new CreateMindmap(meetingRepository, diagramGenerator),
   rewriteSummary: new RewriteSummary(meetingRepository, summaryRewriter),
   listPendingTasks: new ListPendingTasks(meetingRepository),
   updateTaskStatus: new UpdateTaskStatus(meetingRepository),

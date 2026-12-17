@@ -7,7 +7,6 @@ import { gsap, useGsap } from '../motion';
 import { goTo } from '../routing';
 import { useServices } from '../services';
 import { DecisionCards } from './decision-cards';
-import { DiagramSection } from './diagram-section';
 import { ChevronDownIcon, TrashIcon } from './icons';
 import { KeyMomentsTimeline } from './key-moments-timeline';
 import { MeetingHeadline } from './meeting-headline';
@@ -149,11 +148,6 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
         <DecisionCards decisions={summary.decisiones} />
         <KeyMomentsTimeline moments={summary.momentosClave} durationSeconds={meeting.durationSeconds} onJumpTo={onJumpTo} />
         <SummaryDetails summary={summary} onJumpTo={onJumpTo} />
-        {ready && meeting.diagram && (
-          <div id="mapa-mental" className="scroll-mt-4">
-            <DiagramSection meetingId={meeting.id} diagram={meeting.diagram} onDiagramChanged={reload} />
-          </div>
-        )}
       </>
     ) : (
       <div className="rounded-xl bg-white p-6 text-slate-600 ring-1 ring-slate-200">
@@ -186,7 +180,7 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
           </div>
           <div className="flex items-center gap-2">
             {ready && (
-              <ExportMenu hasDiagram={meeting.diagram !== null} onExport={(format) => void handleExport(format)} />
+              <ExportMenu onExport={(format) => void handleExport(format)} />
             )}
             <button
               type="button"
@@ -213,19 +207,19 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
           key={meeting.id}
           meeting={{ ...meeting, transcript } satisfies MeetingDetail & { transcript: Transcript }}
           renderSummary={renderSummary}
+          onMeetingChanged={reload}
         />
       )}
     </div>
   );
 }
 
-function ExportMenu({ hasDiagram, onExport }: { hasDiagram: boolean; onExport: (format: ExportFormat) => void }) {
+// El mapa mental y la infografía se descargan como imagen desde Studio
+function ExportMenu({ onExport }: { onExport: (format: ExportFormat) => void }) {
   const ref = useRef<HTMLDetailsElement>(null);
-  const options: { format: ExportFormat; label: string; disabled?: boolean }[] = [
+  const options: { format: ExportFormat; label: string }[] = [
     { format: 'markdown', label: 'Markdown' },
     { format: 'json', label: 'JSON' },
-    { format: 'svg', label: 'Esquema en SVG', disabled: !hasDiagram },
-    { format: 'png', label: 'Esquema en PNG', disabled: !hasDiagram },
   ];
 
   return (
@@ -239,7 +233,6 @@ function ExportMenu({ hasDiagram, onExport }: { hasDiagram: boolean; onExport: (
           <li key={option.format}>
             <button
               type="button"
-              disabled={option.disabled}
               onClick={() => {
                 if (ref.current) ref.current.open = false;
                 onExport(option.format);
@@ -258,7 +251,7 @@ function ExportMenu({ hasDiagram, onExport }: { hasDiagram: boolean; onExport: (
 function ProcessingSteps({ status }: { status: 'transcribiendo' | 'resumiendo' }) {
   const steps = [
     { key: 'transcribiendo', label: 'Transcribiendo el audio con Whisper' },
-    { key: 'resumiendo', label: 'Resumiendo y creando el esquema con IA' },
+    { key: 'resumiendo', label: 'Resumiendo con IA' },
   ];
   const currentIndex = steps.findIndex((step) => step.key === status);
 
@@ -310,9 +303,7 @@ function ProblemNotice({
           }`}
         >
           <p className="max-w-xl">
-            {meeting.summary
-              ? 'El resumen está guardado. Al continuar, la IA vuelve a intentar el esquema.'
-              : 'La transcripción está guardada. Al continuar, la IA hace el resumen y el esquema sin volver a transcribir el audio.'}
+            La transcripción está guardada. Al continuar, la IA hace el resumen sin volver a transcribir el audio.
           </p>
           <button
             type="button"

@@ -42,7 +42,7 @@ export function NewMeetingPage({ onMeetingsChanged, onRecordingChange }: NewMeet
       <header>
         <h2 className="text-2xl font-semibold text-slate-900">Nueva reunión</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Graba el audio de una videollamada o de cualquier pestaña y obtén la transcripción, un resumen y un esquema.
+          Graba el audio de una videollamada o de cualquier pestaña y obtén la transcripción y un resumen. Después, en Studio, la IA te prepara un mapa mental, una infografía y más.
         </p>
       </header>
 

@@ -61,7 +61,7 @@ interface InfographicViewProps {
 // con su dibujo, el plan paso a paso, una frase dicha tal cual y el siguiente paso.
 // Se puede descargar como imagen tal como se ve.
 export function InfographicView({ title, meetingTitle, meetingDate, content, onJumpTo }: InfographicViewProps) {
-  const { exportInfographic } = useServices();
+  const { exportImage } = useServices();
   const posterRef = useRef<HTMLElement>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -111,7 +111,7 @@ export function InfographicView({ title, meetingTitle, meetingDate, content, onJ
     setExporting(true);
     setExportError(null);
     try {
-      await exportInfographic.execute(posterRef.current, title);
+      await exportImage.execute(posterRef.current, `${title} infografía`);
     } catch (error) {
       setExportError(errorMessage(error));
     } finally {

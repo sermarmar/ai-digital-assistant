@@ -1,20 +1,17 @@
 import type { MultipartFile } from '@fastify/multipart';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import type { CreateMindmapUseCase } from '../../../application/ports/in/create-mindmap.js';
 import type { DeleteMeetingUseCase } from '../../../application/ports/in/delete-meeting.js';
-import type { FixDiagramUseCase } from '../../../application/ports/in/fix-diagram.js';
 import type { GetMeetingUseCase } from '../../../application/ports/in/get-meeting.js';
 import type { ListMeetingsUseCase } from '../../../application/ports/in/list-meetings.js';
 import type { ProcessMeetingUseCase } from '../../../application/ports/in/process-meeting.js';
 import type { ResumeMeetingUseCase } from '../../../application/ports/in/resume-meeting.js';
 import type { RewriteSummaryUseCase } from '../../../application/ports/in/rewrite-summary.js';
-import type { UpdateDiagramUseCase } from '../../../application/ports/in/update-diagram.js';
 import type { Meeting } from '../../../domain/meeting.js';
 import { REWRITTEN_TONES } from '../../../domain/summary.js';
 
 const meetingParams = z.object({ id: z.uuid() });
-const fixDiagramBody = z.object({ mermaidCode: z.string().min(1), error: z.string().min(1) });
-const updateDiagramBody = z.object({ mermaidCode: z.string().min(1) });
 const rewriteSummaryBody = z.object({ tone: z.enum(REWRITTEN_TONES) });
 
 export function registerMeetingRoutes(
@@ -25,8 +22,7 @@ export function registerMeetingRoutes(
     deleteMeeting: DeleteMeetingUseCase;
     processMeeting: ProcessMeetingUseCase;
     resumeMeeting: ResumeMeetingUseCase;
-    fixDiagram: FixDiagramUseCase;
-    updateDiagram: UpdateDiagramUseCase;
+    createMindmap: CreateMindmapUseCase;
     rewriteSummary: RewriteSummaryUseCase;
   },
 ): void {
@@ -66,7 +62,7 @@ export function registerMeetingRoutes(
   });
 
   // Sigue con una reunión que se quedó a medias después de transcribir, sin volver a subir el audio.
-  // Responde 202 como al crearla: el resumen y el diagrama siguen en segundo plano.
+  // Responde 202 como al crearla: el resumen sigue en segundo plano.
   app.post('/meetings/:id/resume', async (request, reply) => {
     const { id } = meetingParams.parse(request.params);
     return reply.status(202).send(await useCases.resumeMeeting.execute(id));
@@ -78,11 +74,10 @@ export function registerMeetingRoutes(
     return reply.status(204).send();
   });
 
-  // La web lo llama cuando mermaid.parse() falla, con el código y el mensaje de error
-  app.post('/meetings/:id/diagram/fix', async (request) => {
+  // El mapa mental, cuando se pide desde Studio. Si ya había uno, lo sustituye (tarda unos segundos)
+  app.post('/meetings/:id/diagram', async (request) => {
     const { id } = meetingParams.parse(request.params);
-    const { mermaidCode, error } = fixDiagramBody.parse(request.body);
-    return useCases.fixDiagram.execute(id, mermaidCode, error);
+    return useCases.createMindmap.execute(id);
   });
 
   // El resumen en otro tono. Si no se había pedido antes, lo genera Claude (tarda unos segundos)
@@ -90,12 +85,6 @@ export function registerMeetingRoutes(
     const { id } = meetingParams.parse(request.params);
     const { tone } = rewriteSummaryBody.parse(request.body);
     return { tone, text: await useCases.rewriteSummary.execute(id, tone) };
-  });
-
-  app.put('/meetings/:id/diagram', async (request) => {
-    const { id } = meetingParams.parse(request.params);
-    const { mermaidCode } = updateDiagramBody.parse(request.body);
-    return useCases.updateDiagram.execute(id, mermaidCode);
   });
 }
 

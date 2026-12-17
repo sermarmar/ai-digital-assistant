@@ -1,15 +1,16 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MeetingDetail, Transcript } from '../../../domain/meeting';
+import { parseMindmap } from '../../../domain/mindmap';
 import { suggestedQuestions, type NotebookItem } from '../../../domain/notebook';
-import { prefersReducedMotion } from '../../motion';
 import { useServices } from '../../services';
 import { ChatIcon, ChevronLeftIcon, SourceIcon, StudioIcon, SummaryIcon } from '../icons';
 import { TextSizeControl } from '../text-size-control';
 import { ChatPanel, QuestionComposer } from './chat-panel';
+import { MindmapViewer } from './mindmap-viewer';
 import { SourcePanel, type TranscriptFocus } from './source-panel';
 import { StudioPanel } from './studio-panel';
 import { StudioViewer } from './studio-viewer';
-import { useMeetingChat, useNotebookItems } from './use-notebook';
+import { useMeetingChat, useMindmap, useNotebookItems } from './use-notebook';
 import { Voiceprint } from './voiceprint';
 
 type Tab = 'fuente' | 'resumen' | 'chat' | 'studio';
@@ -23,14 +24,16 @@ const TABS: { tab: Tab; label: string; Icon: typeof SourceIcon }[] = [
 
 interface MeetingNotebookProps {
   meeting: MeetingDetail & { transcript: Transcript };
-  /** El resumen de la reunión (titular, tareas, decisiones, esquema...), con los minutos que llevan a la fuente. */
+  /** El resumen de la reunión (titular, tareas, decisiones...), con los minutos que llevan a la fuente. */
   renderSummary: (onJumpTo: (seconds: number) => void) => ReactNode;
+  /** Algo de la reunión ha cambiado aquí (por ejemplo, hay mapa mental nuevo) y la página la vuelve a pedir. */
+  onMeetingChanged: () => void;
 }
 
 // El cuaderno de la reunión, a la manera de Gemini Notebook, en cuatro pestañas: la fuente
 // (la transcripción), el resumen, la conversación con la IA y Studio.
 // Las cuatro están siempre montadas y solo se ve una: al volver a una pestaña sigue donde se dejó.
-export function MeetingNotebook({ meeting, renderSummary }: MeetingNotebookProps) {
+export function MeetingNotebook({ meeting, renderSummary, onMeetingChanged }: MeetingNotebookProps) {
   const { adjustTextSize } = useServices();
   const [tab, setTab] = useState<Tab>('resumen');
   // La pestaña desde la que se saltó a la fuente, para ofrecer la vuelta
@@ -39,10 +42,16 @@ export function MeetingNotebook({ meeting, renderSummary }: MeetingNotebookProps
   tabRef.current = tab;
   const [focus, setFocus] = useState<TranscriptFocus | null>(null);
   const [openItem, setOpenItem] = useState<NotebookItem | null>(null);
+  const [mindmapOpen, setMindmapOpen] = useState(false);
   const [textScale, setTextScale] = useState(() => adjustTextSize.current());
 
   const chat = useMeetingChat(meeting.id);
   const notebook = useNotebookItems(meeting.id);
+  const mindmap = useMindmap(meeting.id, meeting.diagram, onMeetingChanged);
+  const mindmapTitle = useMemo(
+    () => (mindmap.diagram ? (parseMindmap(mindmap.diagram.mermaidCode)?.label ?? 'Mapa mental') : null),
+    [mindmap.diagram],
+  );
   const suggestions = useMemo(() => suggestedQuestions(meeting.summary), [meeting.summary]);
 
   const show = useCallback((next: Tab) => {
@@ -61,13 +70,18 @@ export function MeetingNotebook({ meeting, renderSummary }: MeetingNotebookProps
     void chat.ask(question);
   };
 
-  const showMindmap = () => {
-    show('resumen');
-    window.requestAnimationFrame(() =>
-      document
-        .getElementById('mapa-mental')
-        ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }),
-    );
+  // Si aún no hay mapa mental, la IA lo dibuja y se abre en cuanto está
+  const openMindmap = async () => {
+    if (mindmap.diagram) {
+      setMindmapOpen(true);
+      return;
+    }
+    if (await mindmap.create()) setMindmapOpen(true);
+  };
+
+  const askAboutTopic = (label: string) => {
+    setMindmapOpen(false);
+    askFromSummary(`¿Qué se dijo en la reunión sobre «${label}»?`);
   };
 
   function handleDelete(item: NotebookItem) {
@@ -169,9 +183,11 @@ export function MeetingNotebook({ meeting, renderSummary }: MeetingNotebookProps
               <StudioPanel
                 meetingId={meeting.id}
                 notebook={notebook}
-                hasDiagram={meeting.status === 'listo' && meeting.diagram !== null}
+                mindmap={mindmap}
+                mindmapTitle={mindmapTitle}
+                canCreateMindmap={meeting.summary !== null}
                 onOpen={setOpenItem}
-                onShowMindmap={showMindmap}
+                onOpenMindmap={() => void openMindmap()}
               />
             </div>
           </TabPanel>
@@ -185,6 +201,17 @@ export function MeetingNotebook({ meeting, renderSummary }: MeetingNotebookProps
         onClose={() => setOpenItem(null)}
         onDelete={handleDelete}
         onJumpTo={jumpTo}
+      />
+
+      <MindmapViewer
+        open={mindmapOpen}
+        diagram={mindmap.diagram}
+        meetingTitle={meeting.title}
+        creating={mindmap.creating}
+        error={mindmap.error}
+        onRecreate={() => void mindmap.create()}
+        onClose={() => setMindmapOpen(false)}
+        onAsk={askAboutTopic}
       />
     </div>
   );

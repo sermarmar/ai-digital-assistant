@@ -3,19 +3,32 @@ import { STUDIO_KINDS, type NotebookItem, type StudioKind } from '../../../domai
 import { errorMessage } from '../../errors';
 import { gsap, useGsap } from '../../motion';
 import { useServices } from '../../services';
-import { MindmapIcon, PlusIcon, TrashIcon } from '../icons';
-import { KIND_INFO, timeAgo } from './studio-kinds';
-import type { NotebookItems } from './use-notebook';
+import { PlusIcon, TrashIcon } from '../icons';
+import { InfoBadge, KIND_INFO, MINDMAP_INFO, timeAgo, type KindInfo } from './studio-kinds';
+import type { Mindmap, NotebookItems } from './use-notebook';
 
 interface StudioPanelProps {
   meetingId: string;
   notebook: NotebookItems;
-  hasDiagram: boolean;
+  mindmap: Mindmap;
+  /** El tema principal del mapa mental, si ya está hecho. */
+  mindmapTitle: string | null;
+  /** El mapa mental sale del resumen: sin resumen no se puede crear. */
+  canCreateMindmap: boolean;
   onOpen: (item: NotebookItem) => void;
-  onShowMindmap: () => void;
+  /** Abre el mapa mental, y antes lo crea si no existe. */
+  onOpenMindmap: () => void;
 }
 
-export function StudioPanel({ meetingId, notebook, hasDiagram, onOpen, onShowMindmap }: StudioPanelProps) {
+export function StudioPanel({
+  meetingId,
+  notebook,
+  mindmap,
+  mindmapTitle,
+  canCreateMindmap,
+  onOpen,
+  onOpenMindmap,
+}: StudioPanelProps) {
   const { items, generating, error, create, remove } = notebook;
   const [writingNote, setWritingNote] = useState(false);
 
@@ -37,51 +50,59 @@ export function StudioPanel({ meetingId, notebook, hasDiagram, onOpen, onShowMin
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
         <div className="grid grid-cols-2 gap-2 @xl:grid-cols-3 @4xl:grid-cols-4">
+          <StudioTile
+            info={MINDMAP_INFO}
+            busy={mindmap.creating}
+            disabled={!canCreateMindmap}
+            hint={canCreateMindmap ? MINDMAP_INFO.hint : 'Se puede crear cuando esté el resumen'}
+            onClick={onOpenMindmap}
+          />
           {STUDIO_KINDS.map((kind) => (
             <StudioTile
               key={kind}
-              kind={kind}
+              info={KIND_INFO[kind]}
               busy={generating.includes(kind)}
               onClick={() => void handleCreate(kind)}
             />
           ))}
-          {hasDiagram && (
-            <button
-              type="button"
-              onClick={onShowMindmap}
-              title="El esquema de la reunión, en el resumen"
-              style={{ '--tile': 'var(--color-menta)' } as CSSProperties}
-              className={`${TILE} bg-[color-mix(in_oklab,var(--tile)_9%,white)] ring-1 ring-[color-mix(in_oklab,var(--tile)_25%,white)] hover:-translate-y-0.5 hover:shadow-md`}
-            >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
-                <MindmapIcon className="size-[18px]" />
-              </span>
-              <TileText label="Mapa mental" hint="El esquema de la reunión, en el resumen" />
-            </button>
-          )}
         </div>
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
           La IA lo escribe a partir de la transcripción y se guarda en el cuaderno de esta reunión.
         </p>
 
-        {error && (
-          <p role="alert" className="mt-3 rounded-2xl bg-rose-50 p-3 text-sm text-rose-900 ring-1 ring-rose-200">
-            {error}
+        {[error, mindmap.error].filter(Boolean).map((message) => (
+          <p key={message} role="alert" className="mt-3 rounded-2xl bg-rose-50 p-3 text-sm text-rose-900 ring-1 ring-rose-200">
+            {message}
           </p>
-        )}
+        ))}
 
         <ul className="mt-5 grid gap-1.5 border-t border-slate-200 pt-4 @3xl:grid-cols-2 @3xl:gap-x-4">
-          {generating.map((kind) => (
-            <li key={`creando-${kind}`}>
+          {[...(mindmap.creating ? [MINDMAP_INFO] : []), ...generating.map((kind) => KIND_INFO[kind])].map((info) => (
+            <li key={`creando-${info.label}`}>
               <div
                 style={{ '--radiant-fill': 'var(--color-slate-50)' } as CSSProperties}
                 className="radiant-border flex items-center gap-3 rounded-2xl px-3 py-2.5"
               >
-                <KindBadge kind={kind} />
-                <span className="text-sm font-semibold text-slate-700">{KIND_INFO[kind].creating}…</span>
+                <InfoBadge info={info} />
+                <span className="text-sm font-semibold text-slate-700">{info.creating}…</span>
               </div>
             </li>
           ))}
+          {mindmapTitle && !mindmap.creating && (
+            <li>
+              <button
+                type="button"
+                onClick={onOpenMindmap}
+                className="flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-slate-100"
+              >
+                <InfoBadge info={MINDMAP_INFO} />
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold text-slate-900">{mindmapTitle}</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">{MINDMAP_INFO.label}</span>
+                </span>
+              </button>
+            </li>
+          )}
           {items?.map((item) => (
             <li key={item.id} className="group relative">
               <button
@@ -108,7 +129,7 @@ export function StudioPanel({ meetingId, notebook, hasDiagram, onOpen, onShowMin
             </li>
           ))}
           {items === null && <li className="px-3 text-sm text-slate-500 @3xl:col-span-2">Cargando el cuaderno…</li>}
-          {items?.length === 0 && generating.length === 0 && (
+          {items?.length === 0 && generating.length === 0 && !mindmapTitle && !mindmap.creating && (
             <li className="px-1 text-sm text-slate-500 @3xl:col-span-2">
               Todavía no has creado nada. Empieza por la presentación: cuenta la reunión en un par de minutos de
               lectura.
@@ -141,8 +162,16 @@ export function StudioPanel({ meetingId, notebook, hasDiagram, onOpen, onShowMin
   );
 }
 
-function StudioTile({ kind, busy, onClick }: { kind: StudioKind; busy: boolean; onClick: () => void }) {
-  const info = KIND_INFO[kind];
+interface StudioTileProps {
+  info: KindInfo;
+  busy: boolean;
+  disabled?: boolean;
+  /** Si no es la de siempre (por ejemplo, por qué todavía no se puede crear). */
+  hint?: string;
+  onClick: () => void;
+}
+
+function StudioTile({ info, busy, disabled = false, hint = info.hint, onClick }: StudioTileProps) {
   const ref = useRef<HTMLButtonElement>(null);
 
   // Al pulsar, el botón responde con un pequeño latido
@@ -159,23 +188,18 @@ function StudioTile({ kind, busy, onClick }: { kind: StudioKind; busy: boolean; 
     <button
       ref={ref}
       type="button"
-      disabled={busy}
+      disabled={busy || disabled}
       onClick={onClick}
-      title={info.hint}
+      title={hint}
       style={{ '--tile': info.color, '--radiant-fill': `color-mix(in oklab, ${info.color} 9%, white)` } as CSSProperties}
-      className={`${TILE} disabled:cursor-progress ${
+      className={`${TILE} ${busy ? 'cursor-progress' : 'disabled:cursor-not-allowed disabled:opacity-55'} ${
         busy
           ? 'radiant-border'
           : 'bg-[color-mix(in_oklab,var(--tile)_9%,white)] ring-1 ring-[color-mix(in_oklab,var(--tile)_25%,white)] hover:-translate-y-0.5 hover:shadow-md hover:shadow-[color-mix(in_oklab,var(--tile)_25%,transparent)]'
       }`}
     >
-      <span
-        style={{ color: info.ink, background: info.badge ?? info.color }}
-        className="flex size-8 shrink-0 items-center justify-center rounded-xl"
-      >
-        <info.Icon className="size-[18px]" />
-      </span>
-      <TileText label={info.label} hint={info.hint} />
+      <InfoBadge info={info} />
+      <TileText label={info.label} hint={hint} />
     </button>
   );
 }
@@ -197,16 +221,7 @@ function TileText({ label, hint }: { label: string; hint: string }) {
 }
 
 export function KindBadge({ kind }: { kind: NotebookItem['kind'] }) {
-  const info = KIND_INFO[kind];
-  return (
-    <span
-      aria-hidden="true"
-      style={{ background: info.badge ?? info.color, color: info.ink }}
-      className="flex size-8 shrink-0 items-center justify-center rounded-xl"
-    >
-      <info.Icon className="size-[18px]" />
-    </span>
-  );
+  return <InfoBadge info={KIND_INFO[kind]} />;
 }
 
 function NoteForm({

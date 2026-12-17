@@ -178,8 +178,9 @@ export function isProcessing(status: MeetingStatus): status is 'transcribiendo' 
 }
 
 // La misma regla que canResume en el dominio de api: se puede continuar si se quedó a medias
-// después de transcribir. Sin transcripción no, porque el audio no se guarda.
+// después de transcribir, sin resumen. Sin transcripción no, porque el audio no se guarda.
+// El mapa mental no cuenta: se crea aparte, desde Studio.
 export function canResume(meeting: MeetingDetail): boolean {
   if (isProcessing(meeting.status)) return false;
-  return meeting.transcript !== null && (meeting.summary === null || meeting.diagram === null);
+  return meeting.transcript !== null && meeting.summary === null;
 }

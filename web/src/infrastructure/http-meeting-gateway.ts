@@ -66,11 +66,7 @@ export class HttpMeetingGateway implements MeetingGateway {
     await request<unknown>(`/tasks/${taskId}`, jsonBody('PATCH', { status }));
   }
 
-  fixDiagram(meetingId: string, mermaidCode: string, parseError: string): Promise<Diagram> {
-    return request<Diagram>(`/meetings/${meetingId}/diagram/fix`, jsonBody('POST', { mermaidCode, error: parseError }));
-  }
-
-  saveDiagram(meetingId: string, mermaidCode: string): Promise<Diagram> {
-    return request<Diagram>(`/meetings/${meetingId}/diagram`, jsonBody('PUT', { mermaidCode }));
+  createDiagram(meetingId: string): Promise<Diagram> {
+    return request<Diagram>(`/meetings/${meetingId}/diagram`, { method: 'POST' });
   }
 }

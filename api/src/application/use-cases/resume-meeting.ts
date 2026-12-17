@@ -16,8 +16,7 @@ export class ResumeMeeting implements ResumeMeetingUseCase {
     if (!canResume(meeting)) throw new MeetingNotResumableError();
 
     await this.meetings.update(meetingId, { status: 'resumiendo', errorMessage: null });
-    // Sin await a propósito, igual que en ProcessMeeting: la petición HTTP responde ya.
-    // Si ya hay resumen (solo faltaba el diagrama), no se vuelve a pedir a Claude.
+    // Sin await a propósito, igual que en ProcessMeeting: la petición HTTP responde ya
     void this.analyzer
       .analyze(meeting, meeting.transcript, meeting.summary)
       .catch((error: unknown) => this.analyzer.markFailed(meetingId, error));

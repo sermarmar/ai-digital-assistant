@@ -8,7 +8,7 @@ import type { ClearChatUseCase } from '../../../application/ports/in/clear-chat.
 import type { CreateStudioItemUseCase } from '../../../application/ports/in/create-studio-item.js';
 import type { DeleteMeetingUseCase } from '../../../application/ports/in/delete-meeting.js';
 import type { DeleteNotebookItemUseCase } from '../../../application/ports/in/delete-notebook-item.js';
-import type { FixDiagramUseCase } from '../../../application/ports/in/fix-diagram.js';
+import type { CreateMindmapUseCase } from '../../../application/ports/in/create-mindmap.js';
 import type { GetChatUseCase } from '../../../application/ports/in/get-chat.js';
 import type { GetMeetingUseCase } from '../../../application/ports/in/get-meeting.js';
 import type { ListMeetingsUseCase } from '../../../application/ports/in/list-meetings.js';
@@ -19,7 +19,6 @@ import type { ResumeMeetingUseCase } from '../../../application/ports/in/resume-
 import type { RewriteSummaryUseCase } from '../../../application/ports/in/rewrite-summary.js';
 import type { SaveNoteUseCase } from '../../../application/ports/in/save-note.js';
 import type { TranscribeLiveAudioUseCase } from '../../../application/ports/in/transcribe-live-audio.js';
-import type { UpdateDiagramUseCase } from '../../../application/ports/in/update-diagram.js';
 import type { UpdateTaskStatusUseCase } from '../../../application/ports/in/update-task-status.js';
 import { TextGenerationError, UsageLimitError } from '../../../application/ports/out/text-generator.js';
 import { TranscriptionError } from '../../../application/ports/out/transcriber.js';
@@ -49,8 +48,7 @@ export interface HttpUseCases {
   deleteMeeting: DeleteMeetingUseCase;
   processMeeting: ProcessMeetingUseCase;
   resumeMeeting: ResumeMeetingUseCase;
-  fixDiagram: FixDiagramUseCase;
-  updateDiagram: UpdateDiagramUseCase;
+  createMindmap: CreateMindmapUseCase;
   rewriteSummary: RewriteSummaryUseCase;
   listPendingTasks: ListPendingTasksUseCase;
   updateTaskStatus: UpdateTaskStatusUseCase;

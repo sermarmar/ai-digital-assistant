@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Diagram } from '../../../domain/meeting';
 import type { ChatMessage, NotebookItem, StudioKind } from '../../../domain/notebook';
 import { errorMessage } from '../../errors';
 import { useServices } from '../../services';
@@ -139,4 +140,40 @@ export function useNotebookItems(meetingId: string): NotebookItems {
   const add = useCallback((item: NotebookItem) => setItems((previous) => [item, ...(previous ?? [])]), []);
 
   return { items, generating, error, create, remove, add };
+}
+
+export interface Mindmap {
+  diagram: Diagram | null;
+  creating: boolean;
+  error: string | null;
+  /** La IA lo dibuja a partir del resumen (si ya había uno, lo sustituye). Devuelve si ha ido bien. */
+  create: () => Promise<boolean>;
+}
+
+/**
+ * El mapa mental de la reunión. saved es el que venía con la reunión; onCreated avisa de que ha
+ * cambiado, para que la página vuelva a pedirla (lo incluye la descarga en Markdown).
+ */
+export function useMindmap(meetingId: string, saved: Diagram | null, onCreated: () => void): Mindmap {
+  const { createMindmap } = useServices();
+  const [created, setCreated] = useState<Diagram | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const create = useCallback(async () => {
+    setCreating(true);
+    setError(null);
+    try {
+      setCreated(await createMindmap.execute(meetingId));
+      onCreated();
+      return true;
+    } catch (createError) {
+      setError(errorMessage(createError));
+      return false;
+    } finally {
+      setCreating(false);
+    }
+  }, [createMindmap, meetingId, onCreated]);
+
+  return { diagram: created ?? saved, creating, error, create };
 }
