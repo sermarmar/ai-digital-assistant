@@ -159,9 +159,10 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
 
   return (
     <div className="flex h-full flex-col">
-      <header ref={headerRef} className="shrink-0 px-6 pt-6 pb-3 sm:px-8">
+      <header ref={headerRef} className="shrink-0 px-4 pt-5 pb-3 sm:px-8 sm:pt-6">
+        {/* El título pide al menos 18rem: si no caben los botones al lado, bajan a su propia línea */}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_18rem]">
             <h2
               data-title-line
               className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.05] font-semibold text-balance text-slate-950"

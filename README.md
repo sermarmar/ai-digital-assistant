@@ -1,9 +1,9 @@
 # Asistente de reuniones
 
-Graba desde el navegador el audio de una videollamada (o de cualquier pestaña), lo transcribe con Whisper en tu ordenador y genera con IA (Babel, el LLM de la empresa, o Claude si Babel no está configurado o no responde):
+Graba desde el navegador el audio de una videollamada (o de cualquier pestaña) y lo transcribe con Whisper en tu ordenador. Mientras grabas puedes ir leyendo lo que se dice en unos subtítulos en directo. Al terminar, genera con IA (Babel, el LLM de la empresa, o Claude si Babel no está configurado o no responde):
 
 - un resumen con decisiones, tareas (con responsable, fecha límite y prioridad), temas, bloqueos y riesgos,
-- un esquema en forma de mapa mental, que puedes editar y descargar.
+- y, cuando los pides en Studio, un mapa mental que se despliega como el de Gemini Notebook, una infografía, una presentación y otros materiales.
 
 Todo corre en local, sin Docker. El audio no sale de tu ordenador y se borra en cuanto se transcribe. La transcripción sí se guarda en una base de datos SQLite local (`data/reuniones.db`) y se envía a la IA para generar el resumen.
 
@@ -122,7 +122,8 @@ Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por
 2. Informa a los participantes de que vas a grabar y marca la casilla de consentimiento (lo exige el RGPD).
    Si la reunión sigue a otra (la daily de un proyecto, por ejemplo), escribe en **Serie** el mismo nombre que usaste la otra vez; la app te sugiere las series que ya existen. El resumen contará qué ha avanzado, qué se ha retrasado y qué se repite desde la última reunión de esa serie.
 3. Deja marcado **Grabar también mi micrófono** si quieres que salga tu voz: lo que se comparte solo trae la voz de los demás.
-4. Pulsa **Empezar a grabar** y elige qué compartir:
+4. Deja marcado **Ver subtítulos en directo mientras grabo** si quieres ir leyendo la reunión mientras dura (más abajo, en [Subtítulos en directo](#subtítulos-en-directo)).
+5. Pulsa **Empezar a grabar** y elige qué compartir:
 
    | Qué eliges | ¿Se graba el audio? |
    |---|---|
@@ -132,10 +133,23 @@ Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por
 
    Si no se comparte audio, la app te avisa y puedes volver a intentarlo.
 
-5. Pulsa **Detener** al acabar. También se para sola si dejas de compartir desde la barra del navegador. Antes de procesar puedes escuchar la grabación, descargarla o descartarla.
-6. Si quieres, escribe un título y pulsa **Procesar reunión**.
+6. Pulsa **Detener** al acabar. También se para sola si dejas de compartir desde la barra del navegador. Antes de procesar puedes escuchar la grabación, descargarla o descartarla.
+7. Si quieres, escribe un título y pulsa **Procesar reunión**.
 
 Si no escribes título, la IA le pone uno corto en cuanto termina el resumen (mientras tanto aparece como «Reunión sin título»). Pasa lo mismo al subir un archivo. Las reuniones que ya tenían el título que ponía antes la app («Reunión del 17 dic 2026, 13:31» o el nombre del archivo) lo reciben de la IA al arrancar `api`.
+
+### Subtítulos en directo
+
+Con la casilla marcada, debajo de la grabación aparece una caja con lo que se va diciendo, en letra grande. Sirve para seguir la reunión leyendo, por ejemplo si oyes mal.
+
+- Las frases salen entre 3 y 8 segundos después de decirse. Si el ordenador va cargado pueden tardar algo más, y la caja avisa del retraso.
+- Lo que sale **resaltado en amarillo** todavía se está transcribiendo y puede cambiar. Una palabra se da por buena cuando sale igual en dos pasadas seguidas.
+- Si subes para releer algo, la caja deja de bajar sola. **Ir a lo último** te lleva otra vez al final.
+- Con **A−** y **A+** cambias el tamaño de la letra. Es el mismo ajuste que el del cuaderno, y la app lo recuerda.
+- Si `stt` deja de responder, la caja lo avisa y la grabación sigue igual.
+- Son orientativos y no se guardan. La transcripción de la reunión se hace al terminar, con el audio completo, y sale más precisa.
+
+Por dentro: la web copia la misma mezcla de audio que se graba y, cada 2 segundos de audio nuevo, le manda a `api` el trozo que aún no está confirmado. `api` se lo pasa a `stt`, que lo transcribe con el mismo modelo de Whisper en un modo más rápido. No sale nada de tu ordenador.
 
 ### Subir un archivo de audio o vídeo
 
@@ -153,9 +167,8 @@ La reunión pasa por **Transcribiendo** (Whisper) y **Resumiendo** (la IA) hasta
 - **Tarjetas** que se deslizan en horizontal, una por tarea (prioridad, responsable o "Sin responsable", fecha límite y contexto) y otra por decisión (por qué, qué se descartó y quién decidió). Cada tarea se puede **marcar como hecha**.
 - **Momentos clave** en una línea de tiempo. Al pulsar uno, o el minuto de una tarea o de un tema, se abre la transcripción en ese punto.
 - Cerrado hasta que lo abras: **bloqueos, riesgos y temas abiertos**, **cambios desde la reunión anterior** (si tiene serie) y **temas con el tiempo dedicado** a cada uno.
-- **Esquema**: un mapa mental con los temas, las decisiones y las tareas. Para que se lea bien, salen como mucho 5 ramas de la raíz, 4 hijos por nodo y 3 niveles; lo que sobra se resume en "y N más". Las tareas van agrupadas por responsable, con su fecha límite y un color por persona (como mucho 3 personas con color; las demás, en "y N personas más") y "Sin responsable" en gris, con una leyenda debajo. Si Mermaid no puede dibujarlo, la app pide a la IA que lo corrija (hasta dos veces). Con **Editar** puedes cambiar el código y ver el resultado mientras escribes.
-- **Descargas** en Markdown, JSON, SVG y PNG.
-- **Eliminar reunión**, que borra la transcripción, el resumen, el diagrama y el cuaderno.
+- **Descargas** en Markdown y JSON. El mapa mental y la infografía se descargan como imagen desde Studio.
+- **Eliminar reunión**, que borra la transcripción, el resumen, el mapa mental y el cuaderno.
 
 ### El cuaderno de la reunión
 
@@ -165,9 +178,21 @@ Cada reunión con transcripción se abre como un cuaderno, a la manera de Gemini
 - **Fuente**: la transcripción con su guía (la frase de 10 segundos y las palabras clave) y un buscador que no distingue acentos. Cada salto a un minuto lo marca en amarillo durante unos segundos, y un botón te devuelve a la pestaña de la que venías. Con **A−** y **A+**, junto a las pestañas, se cambia el tamaño del texto, y la app lo recuerda.
 - **Resumen**: lo descrito en el apartado anterior, con una caja para preguntar siempre a mano.
 - **Conversar**: preguntas a la IA sobre la reunión. Responde solo con lo que hay en la transcripción y cada dato lleva un número: al pulsarlo se ve la cita y se va a ese minuto. Una respuesta se puede guardar como nota o copiar, y la conversación queda guardada hasta que la borres.
-- **Studio**: materiales que escribe la IA a partir de la transcripción y que se quedan en el cuaderno. **Presentación** (diapositivas que pasan solas, sin audio), **Infografía** (la reunión en una página, con las cifras en grande, las ideas clave, el plan paso a paso y el siguiente paso; se puede descargar como imagen PNG), **Informe** para quien no estuvo, **Tarjetas** de pregunta y respuesta, **Cuestionario** con explicación de cada respuesta, **Preguntas frecuentes** y **Glosario** (que avisa de las palabras que Whisper parece haber entendido mal). También puedes escribir tus propias notas.
+- **Studio**: materiales que prepara la IA y que se quedan en el cuaderno. **Mapa mental** (ver el apartado siguiente), **Presentación** (diapositivas que pasan solas, sin audio), **Infografía** (la reunión en una página, con las cifras en grande, las ideas clave, el plan paso a paso y el siguiente paso; se puede descargar como imagen PNG), **Informe** para quien no estuvo, **Tarjetas** de pregunta y respuesta, **Cuestionario** con explicación de cada respuesta, **Preguntas frecuentes** y **Glosario** (que avisa de las palabras que Whisper parece haber entendido mal). También puedes escribir tus propias notas.
 
 La barra lateral se puede plegar para dejar más sitio.
+
+### El mapa mental
+
+El mapa mental no se hace solo al resumir: lo dibuja la IA a partir del resumen la primera vez que pulsas **Mapa mental** en Studio, y se abre en cuanto está (suele tardar unos segundos). Después aparece en la lista de Studio y se abre al momento. Se parece al de Gemini Notebook:
+
+- Un árbol que crece de izquierda a derecha: el tema de la reunión en lila, las ramas en azul y lo que cuelga de ellas en verde.
+- El botón redondo junto a cada tema lo pliega o lo despliega. Plegado, muestra cuántos temas tiene dentro. Al abrirlo se ven la raíz, sus ramas y lo que cuelga de ellas; lo más profundo empieza plegado.
+- Al pulsar un tema, la IA te cuenta en **Conversar** qué se dijo de él en la reunión.
+- Botones a la izquierda: **Desplegar todo**, **Plegar todo**, acercar, alejar, **Ver el mapa entero** y **Descargar como imagen** (un PNG del mapa tal como lo tengas, con lo plegado plegado).
+- El mapa se mueve arrastrando, con la rueda del ratón o con las flechas del teclado. Se acerca y se aleja con Ctrl y la rueda (o pellizcando en el panel táctil) y con las teclas + y −.
+- Para que se lea bien, salen como mucho 5 ramas de la raíz, 4 hijos por tema y 3 niveles; lo que sobra se resume en «y N más». Las tareas van agrupadas por responsable, con su fecha límite y un color por persona (como mucho 3 personas con color) y «Sin responsable» en gris. La leyenda está abajo.
+- **Crear de nuevo** le pide a la IA otro mapa, que sustituye al anterior. Los mapas que se hicieron antes de este cambio se conservan y se abren igual; los más antiguos no tienen colores por responsable hasta que se crean de nuevo.
 
 ### Seguimiento de tareas
 
@@ -176,7 +201,7 @@ La barra lateral se puede plegar para dejar más sitio.
 
 ## Babel y Claude
 
-Si en `.env` están `BABEL_BASE_URL` y `BABEL_API_KEY`, la app usa **Babel** para todo (resumen, esquema y tonos) y **Claude solo de respaldo**:
+Si en `.env` están `BABEL_BASE_URL` y `BABEL_API_KEY`, la app usa **Babel** para todo (resumen, tonos, conversación, mapa mental y materiales de Studio) y **Claude solo de respaldo**:
 
 - Si Babel no responde (sin red o sin VPN, error del servidor, tiempo agotado) o devuelve algo inservible (vacío, cortado, con caracteres de otro alfabeto o un JSON que no cumple el formato), esa petición la hace Claude.
 - Después de un fallo de Babel, durante 5 minutos todo va directo a Claude, para no esperar a que Babel vuelva a fallar en cada trozo de una reunión larga.
@@ -215,7 +240,7 @@ Algunas notas:
 | `CLAUDE_CODE_OAUTH_TOKEN` | Token de `claude setup-token` (modo `subscription`) | vacío |
 | `ANTHROPIC_API_KEY` | Clave de API (modo `api`) | vacía |
 | `MODEL_FAST` | Modelo para los trozos de reuniones largas | `claude-haiku-5-5` |
-| `MODEL_MAIN` | Modelo para el resumen final y el esquema | `claude-sonnet-5-5` |
+| `MODEL_MAIN` | Modelo para el resumen final, el mapa mental y Studio | `claude-sonnet-5-5` |
 | `STT_URL` | Dirección de `stt`; su puerto es en el que arranca | `http://127.0.0.1:8001` |
 | `WHISPER_MODEL` | `small`, `medium` o `large-v3`: más grande es más preciso y más lento | `small` |
 | `WHISPER_LANGUAGE` | Idioma del audio; si se deja vacío, se detecta solo | `es` |
@@ -235,9 +260,9 @@ Navegador ──► web (Vite :5173) ──/api──► api (Node + Fastify :30
 
 | Parte | Tecnología | Función |
 |---|---|---|
-| `web` | React, TypeScript, Vite, Tailwind, Mermaid | Grabación, resultados, historial y descargas |
+| `web` | React, TypeScript, Vite, Tailwind, GSAP | Grabación, subtítulos en directo, resultados, cuaderno, historial y descargas |
 | `api` | Node.js, TypeScript, Fastify, Drizzle, SQLite (`better-sqlite3`), SDK de Claude | Coordina la transcripción y la IA, y guarda las reuniones |
-| `stt` | Python, FastAPI, faster-whisper | Convierte el audio en texto, en local |
+| `stt` | Python, FastAPI, faster-whisper | Convierte el audio en texto, en local (también los subtítulos en directo) |
 
 Las tres partes siguen arquitectura hexagonal:
 
@@ -274,6 +299,7 @@ npm run db:generate --prefix api
 
 - Todo se guarda en la carpeta `data/`: la base de datos (`reuniones.db`), el modelo de Whisper (`models/`) y, solo mientras se transcribe, el archivo subido (`uploads/`).
 - **El audio no se guarda**: se borra en cuanto se transcribe. Si `api` se para a medias, se borra al volver a arrancar.
+- **Los subtítulos en directo tampoco**: los trozos de audio van de la web a `stt` (en tu ordenador), se transcriben y se descartan. No llegan a la IA.
 - La **transcripción se envía a la IA** para generar el resumen: al proxy de Babel de la empresa (en Azure) si está configurado y, si falla o no lo está, a Anthropic. Tenlo en cuenta con reuniones confidenciales y elimina las que no necesites.
 - En España y la UE (RGPD) tienes que informar a las personas que grabas y obtener su consentimiento.
 - Para **borrar todas las reuniones** de forma irreversible, para la app y borra la base de datos (en el siguiente arranque se crea vacía):
@@ -285,6 +311,8 @@ npm run db:generate --prefix api
 ## Problemas frecuentes
 
 **«El archivo no tiene pista de audio»**: el vídeo que has subido no tiene sonido (por ejemplo, una grabación de pantalla sin audio).
+
+**Los subtítulos van con retraso**: es normal que salgan entre 3 y 8 segundos después de decirse, porque Whisper necesita oír un poco de cada frase. Si el ordenador va cargado (por ejemplo, con la videollamada y muchas pestañas), la caja avisa y pueden tardar hasta unos 10 segundos. También cuenta `WHISPER_MODEL`: con `medium` o `large-v3` tardan más que con `small`.
 
 **«No se ha compartido audio»**: elegiste una ventana o no marcaste la opción de compartir el audio. Vuelve a grabar eligiendo una pestaña y marcando *Compartir también el audio de la pestaña*.
 

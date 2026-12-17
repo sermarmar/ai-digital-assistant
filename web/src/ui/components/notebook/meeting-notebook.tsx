@@ -115,8 +115,9 @@ export function MeetingNotebook({ meeting, renderSummary, onMeetingChanged }: Me
       </div>
 
       <div className="flex min-h-[32rem] flex-1 flex-col px-3 pb-3 sm:px-6">
-        <div className="mx-auto mb-3 flex w-full max-w-[66rem] items-center gap-2">
-          <div role="tablist" aria-label="Partes del cuaderno" className="flex flex-1 gap-1 rounded-full bg-slate-200/70 p-1">
+        {/* En pantallas estrechas el tamaño de letra baja a su propia línea, a la derecha */}
+        <div className="mx-auto mb-3 flex w-full max-w-[66rem] flex-wrap items-center justify-end gap-2">
+          <div role="tablist" aria-label="Partes del cuaderno" className="flex min-w-0 flex-[1_1_18rem] gap-0.5 rounded-full bg-slate-200/70 p-1 sm:gap-1">
             {TABS.map(({ tab: value, label, Icon }) => (
               <button
                 key={value}
@@ -126,7 +127,7 @@ export function MeetingNotebook({ meeting, renderSummary, onMeetingChanged }: Me
                 aria-selected={tab === value}
                 aria-controls={`panel-${value}`}
                 onClick={() => show(value)}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold transition ${
+                className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm font-semibold transition sm:px-2 ${
                   tab === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >

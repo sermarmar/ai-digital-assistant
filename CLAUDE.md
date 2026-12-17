@@ -6,26 +6,26 @@
 - Git: se puede hacer `git commit` y `git push`, pero solo cuando Sergio lo autorice explícitamente. Nunca hacerlo por iniciativa propia.
 - Antes de añadir una dependencia nueva, comentar brevemente por qué hace falta.
 - Las credenciales de la IA (la clave de Babel y la clave de API o el token de la suscripción de Claude) nunca van en el frontend ni en el repositorio: viven en un `.env` (en `.gitignore`) y solo las lee el servicio `api`. Tampoco la URL de Babel, que es de la infraestructura de la empresa: en `.env.example` va vacía.
-- **IA generativa: Babel como principal y Claude de respaldo** (resumen, esquema, diagrama, tonos). Ningún otro proveedor. Ver la sección "Proveedores de IA" y la excepción de transcripción más abajo.
+- **IA generativa: Babel como principal y Claude de respaldo** (resumen, tonos, título, conversación, mapa mental y materiales de Studio). Ningún otro proveedor. Ver la sección "Proveedores de IA" y la excepción de transcripción más abajo.
 
 ## Objetivo
 
 Aplicación **web** que corre **en local, sin Docker**. Graba el audio de lo que el usuario comparte (videollamada, página web, chat, reunión de financiación, etc.), lo transcribe y genera:
 
 1. Un **resumen** estructurado.
-2. Un **esquema en forma de diagrama** (mapa mental, flowchart o timeline).
+2. Un **mapa mental** de la reunión, que se crea cuando el usuario lo pide en Studio (ver "Mapa mental").
 
-Es, en esencia, un asistente de reunión con IA.
+Mientras graba, el usuario puede ir leyendo lo que se dice en unos **subtítulos en directo** (ver "Subtítulos en directo"). Es, en esencia, un asistente de reunión con IA pensado para poder seguir la reunión leyendo.
 
 ## Decisiones tomadas
 
 - Plataforma: **web**, sin Electron ni Tauri. (Se probó una app de escritorio con React Native en la rama `app-react-native`; se abandonó porque en Windows se cerraba al abrirla. La rama se conserva.)
 - Ejecución: **en local, sin Docker** (`scripts/setup.sh` la primera vez y `scripts/start.sh` para arrancar). Docker Desktop daba problemas en el Mac de Sergio (Intel, disco casi lleno).
 - Base de datos: **SQLite**, un archivo local (`data/reuniones.db`, configurable con `DATABASE_PATH`) a través de `better-sqlite3` y Drizzle. **No se usa Supabase ni Postgres.** El backend propio (`api`) es el único que habla con la base de datos; el navegador nunca accede directamente.
-- Qué se guarda: transcripción, resumen, decisiones, tareas, temas y diagrama Mermaid. **El audio no se guarda por defecto** (se descarta tras transcribir); si más adelante se quiere conservar, se guardaría como archivo dentro de `data/`, nunca dentro de la base de datos.
+- Qué se guarda: transcripción, resumen, decisiones, tareas, temas, el mapa mental (en código Mermaid), la conversación con la IA y los materiales de Studio. Los subtítulos en directo no se guardan. **El audio no se guarda por defecto** (se descarta tras transcribir); si más adelante se quiere conservar, se guardaría como archivo dentro de `data/`, nunca dentro de la base de datos.
 - Subida de audio o vídeo (hasta 4 GB): `api` la escribe según llega en `data/uploads` (puerto `AudioStore`, adaptador `FileAudioStore`), se la manda a `stt` en streaming y la borra al terminar la transcripción; al arrancar borra los restos. `stt` pasa a Whisper el archivo temporal de la subida, sin leerlo en memoria.
 - Sin cuentas de usuario por ahora (uso personal en local).
-- El resultado también se puede descargar (Markdown, JSON, SVG/PNG del diagrama).
+- El resultado también se puede descargar en Markdown y JSON. El mapa mental y la infografía se descargan como PNG desde su visor.
 - IA generativa: **Babel** (el LLM de la empresa de Sergio, un proxy LiteLLM con la API de OpenAI, el mismo que usa en OpenCode) **primero, y Claude de respaldo** si Babel no responde o devuelve algo inservible. Sin Babel configurado, solo Claude. De Claude, Sergio tiene el **plan Pro**, así que el modo por defecto es su suscripción mediante el Agent SDK (sin coste por token), con la API de Anthropic (de pago por token) como alternativa intercambiable. Ver la sección "Proveedores de IA".
 - El audio que se necesita es el del **sistema completo** (lo que suena por los altavoces), más el micrófono del usuario.
 
@@ -39,11 +39,13 @@ Tres procesos que arranca `scripts/start.sh` en la misma terminal (`Ctrl+C` los 
 
 | Parte | Tecnología | Función |
 |---|---|---|
-| `web` | React + TypeScript + Vite + Tailwind CSS; servidor de desarrollo de Vite (`http://localhost:5173`), que redirige `/api` a `api` | Captura de audio, interfaz, render del diagrama con `mermaid.js`, historial de reuniones, descargas. |
+| `web` | React + TypeScript + Vite + Tailwind CSS + GSAP; servidor de desarrollo de Vite (`http://localhost:5173`), que redirige `/api` a `api` | Captura de audio, subtítulos en directo, interfaz y cuaderno de la reunión, mapa mental (lo dibuja la propia web, sin Mermaid), historial de reuniones, descargas. |
 | `api` | Node.js + TypeScript + Fastify con `@anthropic-ai/sdk`, Drizzle ORM y `better-sqlite3` (`127.0.0.1:3000`) | Recibe el audio, coordina `stt` y la IA (Babel o Claude), y guarda y lee reuniones en SQLite. Lee las credenciales de la IA del `.env` (`node --env-file=.env`). |
-| `stt` | Python + FastAPI + `faster-whisper` en un entorno virtual (`stt/.venv`), servido con uvicorn (`127.0.0.1:8001`) | Transcribe el audio a texto. |
+| `stt` | Python + FastAPI + `faster-whisper` en un entorno virtual (`stt/.venv`), servido con uvicorn (`127.0.0.1:8001`) | Transcribe el audio a texto: la grabación completa y, mientras se graba, los trozos cortos de los subtítulos en directo. |
 
-Flujo: navegador graba → envía el audio a `api` → `api` lo pasa a `stt` → texto → `api` llama a la IA (Babel, o Claude si falla) → resumen JSON + Mermaid → `api` lo guarda en SQLite → el navegador lo muestra.
+Flujo: navegador graba → envía el audio a `api` → `api` lo pasa a `stt` → texto → `api` llama a la IA (Babel, o Claude si falla) → resumen JSON → `api` lo guarda en SQLite → el navegador lo muestra. El mapa mental y los materiales de Studio se piden después, desde el cuaderno.
+
+Los subtítulos en directo van por su cuenta y no guardan nada: navegador → `api` (`POST /live/captions`) → `stt` (`POST /transcribe-window`) → navegador.
 
 Variables de entorno (`.env`, no versionado; incluir un `.env.example`):
 - `BABEL_BASE_URL` (termina en `/v1`) y `BABEL_API_KEY`: con las dos, Babel es la IA principal y Claude el respaldo; vacías, solo Claude. Los valores están en la configuración de OpenCode (`~/.config/opencode/opencode.json`, proveedor `babel-litellm`).
@@ -101,7 +103,7 @@ Convenciones:
 - Código (identificadores) en inglés; textos de interfaz, comentarios y mensajes de error de cara al usuario en español. Las claves del JSON que devuelve el modelo (`resumen`, `decisiones`, `tareas`, `temas`) y los estados de reunión se quedan en español.
 - `web` sigue la misma idea con `domain/`, `application/`, `infrastructure/` y `ui/`:
   - `ui/` (componentes React) es el único adaptador de entrada. Llama directamente a las clases de `application/use-cases/`, que le llegan por contexto (`ui/services.tsx`); por eso en `web` no hay `ports/in` y los puertos de salida están en `application/ports/` sin subcarpeta.
-  - `infrastructure/` tiene los adaptadores de salida: `HttpMeetingGateway` (API vía `/api`), `BrowserAudioCapture` (`getDisplayMedia` + micrófono + Web Audio + `MediaRecorder`), `MermaidDiagramRenderer` y `BrowserFileSaver`.
+  - `infrastructure/` tiene los adaptadores de salida: `HttpMeetingGateway`, `HttpNotebookGateway` y `HttpCaptionGateway` (API vía `/api`), `BrowserAudioCapture` (`getDisplayMedia` + micrófono + Web Audio + `MediaRecorder`, y un AudioWorklet que copia la mezcla para los subtítulos), `HtmlElementSnapshot` (PNG de un elemento con `html-to-image`), `BrowserFileSaver`, `LocalStoragePersonStore` y `LocalStorageReadingPreferences`.
   - `main.tsx` es la raíz de composición. Los imports no llevan extensión `.js` (Vite resuelve los módulos), a diferencia de `api`.
   - En desarrollo, Vite redirige `/api` al servicio `api` (`API_URL`, por defecto `http://127.0.0.1:3000`), así que no hace falta CORS. `stt` (Python) usa las mismas tres capas aunque sea pequeño; como `in` es palabra reservada en Python, ahí las carpetas se llaman `ports/inbound`, `ports/outbound`, `infrastructure/inbound` e `infrastructure/outbound`, y los puertos son `typing.Protocol`.
 
@@ -112,7 +114,7 @@ Convenciones:
 - `summaries`: id, meeting_id, titular (la frase de 10 segundos), palabras clave, semáforo (`verde`, `amarillo`, `rojo` y motivo), resumen, decisiones (JSON con qué, por qué, alternativas descartadas y quién decide), temas (JSON con nombre y minutos), temas abiertos, bloqueos, riesgos, momentos clave, cambios respecto a la reunión anterior de la serie, el resumen en los tonos `breve` y `humor` que ya se han pedido (JSON; el tono `serio` es el resumen), modelo usado. Los resúmenes anteriores a la migración 0001 tienen titular, semáforo y cambios a null.
 - `tasks`: una fila por tarea (descripción, responsable o null, fecha límite, prioridad `alta`/`media`/`baja`, contexto, minuto, estado `pendiente`/`hecha` y fecha del último cambio), para poder seguirlas entre reuniones.
 - Los minutos que devuelve el modelo van como `m:ss` desde el inicio (`75:04` en reuniones de más de una hora), porque así se le pasa la transcripción. "La reunión en números" se calcula en la web a partir del resumen, no la genera el modelo.
-- `diagrams`: id, meeting_id, tipo (`mindmap`, `flowchart`, `timeline`), código Mermaid.
+- `diagrams`: id, meeting_id, tipo (hoy siempre `mindmap`; la columna admite también `flowchart` y `timeline`), código Mermaid. Una fila como mucho por reunión: crear el mapa de nuevo la sustituye.
 - `chat_messages` (migración 0004): la conversación con la IA sobre la reunión. Rol (`usuario` o `asistente`), texto con marcas `[n]` y citas (JSON con minuto y texto), modelo y fecha.
 - `notebook_items` (migración 0004): los materiales de Studio (`presentacion`, `infografia`, `informe`, `fichas`, `cuestionario`, `faq`, `glosario`) y las notas (`nota`). Tipo, título, contenido JSON según el tipo, modelo (null en las notas) y fecha.
 
@@ -146,6 +148,18 @@ Consecuencias de diseño:
 - Micrófono aparte con `getUserMedia`, porque el audio compartido solo trae las voces de los demás. Mezclar ambas pistas con Web Audio API (`AudioContext`, `createMediaStreamSource`, `createMediaStreamDestination`) y grabar con `MediaRecorder`.
 - Requiere un gesto del usuario (clic) para iniciar.
 
+## Subtítulos en directo
+
+Mientras se graba, la web enseña lo que se va diciendo, para poder seguir la reunión leyendo. Se activan con la casilla «Ver subtítulos en directo mientras grabo», marcada por defecto. No se guarda nada y no pasa por la IA generativa: solo Whisper, en local.
+
+- `BrowserAudioCapture` copia la misma mezcla que graba `MediaRecorder` con un AudioWorklet sin salidas, así que la grabación no cambia.
+- `FollowLiveCaptions` (web): cada vez que hay 2 s de audio nuevo y no hay otra petición en curso, manda el audio que aún no está confirmado, en WAV, a `POST /api/live/captions`. `api` (`TranscribeLiveAudio` y `SttCaptionTranscriber`) lo reenvía a `POST /transcribe-window` de `stt`, que usa el modelo ya cargado con `beam_size=1`, `temperature=0`, VAD y tiempos por palabra. Estas rutas no escriben en el log de acceso.
+- Para confirmar el texto se usa LocalAgreement, como en whisper_streaming (`web/src/domain/live-captions.ts`): una palabra queda confirmada cuando coinciden dos hipótesis seguidas, y lo que falta por confirmar se pinta con el color `marcador`. El audio confirmado deja de enviarse cuando la ventana pasa de 3 s, y a los 10 s se confirma a la fuerza. El texto confirmado viaja como `previousText` para que Whisper siga el hilo.
+- Al pulsar Detener se transcribe lo pendiente y la grabación sigue su camino de siempre: la transcripción que se guarda es la del audio completo.
+- Si `stt` falla, la caja lo avisa, lo vuelve a intentar a los 5 s y la grabación sigue. Si los subtítulos van más de 8 s por detrás, avisa del retraso.
+- Retraso medido en este portátil: de 3 a 8 s, con algún pico de unos 10 s al principio de una frase larga.
+- Archivos: en `stt`, `domain/caption.py`, el puerto y el caso de uso `transcribe_window`, el puerto `caption_recognizer` y `recognize_phrases` en `faster_whisper_recognizer.py`; en `api`, `domain/caption.ts`, `transcribe-live-audio`, `caption-transcriber`, `live-routes.ts` y `stt-caption-transcriber.ts`; en `web`, `domain/live-captions.ts`, `follow-live-captions.ts`, `http-caption-gateway.ts` y `ui/components/live-captions.tsx`.
+
 ## Proveedores de IA
 
 ### Babel (principal)
@@ -160,7 +174,7 @@ El LLM de la empresa, servido por un **proxy LiteLLM** con la API de OpenAI (`PO
 ### Respaldo (`FallbackTextGenerator`)
 
 - Prueba Babel y, si falla, Claude. Tras un fallo, durante 5 minutos va directo a Claude, para no esperar en cada trozo de una reunión larga a que Babel vuelva a fallar. Cada cambio queda en el log de `api` con el motivo.
-- Si Babel devuelve un JSON que no cumple el esquema, o un esquema que no se entiende como mindmap, el reintento lo hace Claude (`useFallback` en la petición).
+- Si Babel devuelve un JSON que no cumple el esquema, o un mapa mental que no se entiende como mindmap, el reintento lo hace Claude (`useFallback` en la petición).
 - El resumen guarda el modelo que contestó en el último paso, así que la reunión dice "resumido con Babel-LLM" o con el modelo de Claude.
 - Con `CLAUDE_ENABLED=false`, `main.ts` usa `BabelTextGenerator` solo, sin `FallbackTextGenerator`: los reintentos (`useFallback`) los vuelve a hacer Babel y, si Babel falla, la reunión queda en error con su mensaje (se puede continuar después).
 
@@ -186,8 +200,8 @@ Consideraciones del modo `subscription`:
 
 | Papel (`tier`) | Babel | Claude | Uso |
 |---|---|---|---|
-| `fast` | `Babel-LLM`, razonamiento `low` | `claude-haiku-5-5` | Cada trozo en reuniones largas y el tono breve. |
-| `main` | `Babel-LLM`, razonamiento `high` | `claude-sonnet-5-5` | Resumen final, tareas, decisiones, diagrama Mermaid y tono con humor. |
+| `fast` | `Babel-LLM`, razonamiento `low` | `claude-haiku-5-5` | Cada trozo en reuniones largas, el tono breve, el título y la conversación. |
+| `main` | `Babel-LLM`, razonamiento `high` | `claude-sonnet-5-5` | Resumen final, tareas, decisiones, mapa mental, materiales de Studio y tono con humor. |
 
 Costes y límites exactos: consultar `https://docs.claude.com` antes de fijar presupuesto, porque cambian.
 
@@ -198,19 +212,19 @@ Costes y límites exactos: consultar `https://docs.claude.com` antes de fijar pr
 - Reuniones largas: dividir la transcripción en trozos (por ejemplo por tamaño con algo de solape), resumir cada trozo con el papel `fast` y hacer un resumen final con `main` a partir de los resúmenes parciales.
 - Responder siempre en el idioma de la transcripción (por defecto español).
 
-### Esquema o diagrama
+### Mapa mental
 
-- Pedir al modelo que genere el diagrama como **código Mermaid** (`mindmap`, `flowchart` o `timeline`) a partir del resumen, no de la transcripción completa.
-- En el `mindmap`, el modelo dibuja la raíz, los temas y las decisiones. La rama de tareas la construye `api/src/domain/mindmap.ts` a partir de los datos (agrupadas por responsable, con fecha límite y "Sin responsable" al final), y después recorta el mapa a 5 ramas en la raíz, 4 hijos por nodo y 3 niveles.
-- Colores por responsable: cada persona lleva una clase (`resp-0`, `resp-1`, `resp-2` o `resp-sin`) y el nodo con su nombre, además, `persona`. En un `mindmap`, Mermaid solo acepta las clases en una línea aparte debajo del nodo (`:::resp-0 persona`). La web las pinta con `themeCSS` y saca la leyenda del propio código (`web/src/application/responsible-colors.ts`). Solo 3 personas con color, porque más colores ya no se distinguen bien.
-- Devolver solo el código Mermaid, sin texto alrededor ni bloques markdown.
-- En el frontend, validar con `mermaid.parse()`. Si falla, reenviar al modelo el código y el mensaje de error para que lo corrija, con un máximo de 2 reintentos. Si sigue fallando, mostrar el resumen sin diagrama y un aviso.
-- Render con `mermaid.js`, edición del texto por el usuario y exportación a SVG y PNG.
+- No se crea al resumir. Lo pide el usuario con el botón **Mapa mental** de Studio (`POST /meetings/:id/diagram`, caso de uso `CreateMindmap`), que necesita el resumen (sin él, `409`). **Crear de nuevo**, en el visor, lo sustituye. Por eso una reunión solo se puede continuar si tiene transcripción y le falta el resumen (`canResume`); que no tenga mapa ya no cuenta.
+- `DiagramGenerator` pide al modelo (`main`) un **mindmap de Mermaid** a partir del resumen, no de la transcripción completa, y solo el código, sin texto alrededor ni bloques markdown. Si no se entiende como mindmap, lo pide otra vez con `useFallback`; si sigue sin entenderse, lanza `InvalidModelResponseError` y no guarda nada.
+- El modelo dibuja la raíz, los temas y las decisiones. La rama de tareas la construye `api/src/domain/mindmap.ts` a partir de los datos (agrupadas por responsable, con fecha límite y "Sin responsable" al final), y después recorta el mapa a 5 ramas en la raíz, 4 hijos por nodo y 3 niveles.
+- Colores por responsable: cada persona lleva una clase (`resp-0`, `resp-1`, `resp-2` o `resp-sin`) y el nodo con su nombre, además, `persona`, en una línea aparte debajo del nodo (`:::resp-0 persona`), que es como lo acepta Mermaid. Solo 3 personas con color, porque más colores ya no se distinguen bien. Los mapas anteriores a los colores no traen clases.
+- La web **no usa Mermaid**. `web/src/domain/mindmap.ts` lee el código como un árbol, `mindmap-layout.ts` coloca los nodos y `mindmap-canvas.tsx` lo dibuja (con GSAP) a la manera de Gemini Notebook: árbol de izquierda a derecha, raíz lila, ramas azules, hojas verdes y curvas lilas; un botón redondo en cada rama para plegarla (con el número de hijos si está plegada); arrastrar y acercar; desplegar y plegar todo; y descarga en PNG (`ExportImage` con `HtmlElementSnapshot`). Al pulsar un tema, se le pregunta a la IA por él en Conversar. Los colores de responsable están en `web/src/application/responsible-colors.ts`.
+- Ya no hay edición manual del código ni descarga en SVG.
 
 ### Prompts base (ajustar al implementar)
 
 - **Sistema (resumen):** "Eres un asistente que resume reuniones. Recibes una transcripción y devuelves únicamente un JSON válido con las claves resumen, decisiones, tareas y temas. No inventes datos que no estén en la transcripción. Si no hay responsable claro en una tarea, usa null."
-- **Sistema (diagrama):** "Recibes el resumen de una reunión y devuelves únicamente código Mermaid válido de tipo mindmap. Sin explicaciones ni bloques de código. Textos cortos, sin caracteres que rompan la sintaxis."
+- **Sistema (mapa mental):** "Recibes el resumen de una reunión y devuelves únicamente código Mermaid válido de tipo mindmap. Sin explicaciones ni bloques de código. Textos cortos, sin caracteres que rompan la sintaxis."
 
 ## Aviso legal
 
