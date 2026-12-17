@@ -71,9 +71,9 @@ Arranca en esa misma terminal las tres partes de la app:
 | `api` | Coordina Whisper y Claude, y guarda las reuniones | http://127.0.0.1:3000 |
 | `web` | La página que usas en el navegador | http://localhost:5173 |
 
-La primera vez `stt` descarga el modelo de Whisper a `data/models` y tarda unos minutos. Está listo cuando la terminal muestra `Uvicorn running on http://127.0.0.1:8000`.
+Primero arrancan `stt` y `api`, y la web no arranca hasta que los dos responden. La primera vez `stt` descarga el modelo de Whisper a `data/models` y tarda unos minutos.
 
-Abre en Chrome o Edge la dirección que aparece junto a `Local:`, normalmente **http://localhost:5173**. Si ese puerto está ocupado, Vite usa el siguiente libre (5174, 5175…).
+Cuando la terminal muestre `Listo`, abre en Chrome o Edge la dirección que aparece junto a `Local:`, normalmente **http://localhost:5173**. Si ese puerto está ocupado, Vite usa el siguiente libre (5174, 5175…).
 
 ### 3. Parar
 
@@ -265,6 +265,8 @@ npm run db:generate --prefix api
 
 **La transcripción tarda mucho**: Whisper corre en la CPU. Con el modelo `small` en un Intel Core i7 de 6 núcleos tarda aproximadamente el 70 % de la duración del audio: una reunión de una hora tarda unos 40 minutos. `medium` y `large-v3` son más precisos pero bastante más lentos.
 
-**La primera reunión se queda en «Transcribiendo» y falla**: `stt` todavía estaba descargando el modelo. Espera a que en la terminal aparezca `Uvicorn running on http://127.0.0.1:8000` y vuelve a intentarlo.
+**Al arrancar se queda en «Esperando a que arranquen api y stt»**: la primera vez `stt` descarga el modelo de Whisper y tarda unos minutos. La web no arranca hasta que `api` y `stt` responden; si alguno se cae al arrancar, el script dice cuál, para el resto y el motivo queda en los mensajes de encima.
+
+**Aparece «Aborted!» en la terminal**: es `stt`, que ha recibido Ctrl+C mientras cargaba el modelo de Whisper. Solo pasa al parar la app mientras arranca; no es un fallo.
 
 **`address already in use` (EADDRINUSE) al arrancar**: otro programa usa el puerto 3000 o el 8000 (por ejemplo, Docker Desktop con los contenedores de la versión anterior). Cierra ese programa o cambia `API_PORT` o el puerto de `STT_URL` en `.env`. Si el 5173 está ocupado, Vite usa el siguiente libre y te lo dice en la terminal.
