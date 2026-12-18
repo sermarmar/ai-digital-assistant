@@ -8,11 +8,11 @@ export const MAX_UPLOAD_GB = 4;
 export class UploadMeeting {
   constructor(private readonly gateway: MeetingGateway) {}
 
-  async execute(title: string, series: string, audio: Blob, filename: string): Promise<Meeting> {
+  async execute(title: string, audio: Blob, filename: string): Promise<Meeting> {
     // Se comprueba antes de subir para no esperar a que llegue entero y api lo rechace
     if (audio.size > MAX_UPLOAD_GB * 1024 ** 3) {
       throw new Error(`El archivo pesa más de ${MAX_UPLOAD_GB} GB, que es el máximo.`);
     }
-    return this.gateway.upload(title.trim(), series.trim(), audio, filename);
+    return this.gateway.upload(title.trim(), audio, filename);
   }
 }

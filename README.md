@@ -119,11 +119,9 @@ Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por
 ### Grabar una reunión
 
 1. Pulsa **Nueva reunión**.
-2. Informa a los participantes de que vas a grabar y marca la casilla de consentimiento (lo exige el RGPD).
-   Si la reunión sigue a otra (la daily de un proyecto, por ejemplo), escribe en **Serie** el mismo nombre que usaste la otra vez; la app te sugiere las series que ya existen. El resumen contará qué ha avanzado, qué se ha retrasado y qué se repite desde la última reunión de esa serie.
-3. Deja marcado **Grabar también mi micrófono** si quieres que salga tu voz: lo que se comparte solo trae la voz de los demás.
-4. Deja marcado **Ver subtítulos en directo mientras grabo** si quieres ir leyendo la reunión mientras dura (más abajo, en [Subtítulos en directo](#subtítulos-en-directo)).
-5. Pulsa **Empezar a grabar** y elige qué compartir:
+2. Deja marcado **Grabar también mi micrófono** si quieres que salga tu voz: lo que se comparte solo trae la voz de los demás.
+3. Deja marcado **Ver subtítulos en directo mientras grabo** si quieres ir leyendo la reunión mientras dura (más abajo, en [Subtítulos en directo](#subtítulos-en-directo)).
+4. Pulsa **Empezar a grabar** y elige qué compartir:
 
    | Qué eliges | ¿Se graba el audio? |
    |---|---|
@@ -133,8 +131,8 @@ Para parar, pulsa `Ctrl+C` en cada terminal. Estos comandos usan los puertos por
 
    Si no se comparte audio, la app te avisa y puedes volver a intentarlo.
 
-6. Pulsa **Detener** al acabar. También se para sola si dejas de compartir desde la barra del navegador. Antes de procesar puedes escuchar la grabación, descargarla o descartarla.
-7. Si quieres, escribe un título y pulsa **Procesar reunión**.
+5. Pulsa **Detener** al acabar. También se para sola si dejas de compartir desde la barra del navegador. Antes de procesar puedes escuchar la grabación, descargarla o descartarla.
+6. Si quieres, escribe un título y pulsa **Procesar reunión**.
 
 Si no escribes título, la IA le pone uno corto en cuanto termina el resumen (mientras tanto aparece como «Reunión sin título»). Pasa lo mismo al subir un archivo. Las reuniones que ya tenían el título que ponía antes la app («Reunión del 17 dic 2026, 13:31» o el nombre del archivo) lo reciben de la IA al arrancar `api`.
 
@@ -143,7 +141,7 @@ Si no escribes título, la IA le pone uno corto en cuanto termina el resumen (mi
 Con la casilla marcada, debajo de la grabación aparece una caja con lo que se va diciendo, en letra grande. Sirve para seguir la reunión leyendo, por ejemplo si oyes mal.
 
 - Las frases salen entre 3 y 8 segundos después de decirse. Si el ordenador va cargado pueden tardar algo más, y la caja avisa del retraso.
-- Lo que sale **resaltado en amarillo** todavía se está transcribiendo y puede cambiar. Una palabra se da por buena cuando sale igual en dos pasadas seguidas.
+- Lo que sale **resaltado en lima** todavía se está transcribiendo y puede cambiar. Una palabra se da por buena cuando sale igual en dos pasadas seguidas.
 - Si subes para releer algo, la caja deja de bajar sola. **Ir a lo último** te lleva otra vez al final.
 - Con **A−** y **A+** cambias el tamaño de la letra. Es el mismo ajuste que el del cuaderno, y la app lo recuerda.
 - Si `stt` deja de responder, la caja lo avisa y la grabación sigue igual.
@@ -175,7 +173,7 @@ La reunión pasa por **Transcribiendo** (Whisper) y **Resumiendo** (la IA) hasta
 Cada reunión con transcripción se abre como un cuaderno, a la manera de Gemini Notebook, pensado para seguir la reunión leyendo. Tiene cuatro pestañas, y al volver a una sigue donde la dejaste:
 
 - **Huella de voz**, arriba: cuánto se habló a lo largo de la reunión, con los momentos clave marcados. Al pulsar (o recorrerla con las flechas y Enter) se va a ese momento de la transcripción.
-- **Fuente**: la transcripción con su guía (la frase de 10 segundos y las palabras clave) y un buscador que no distingue acentos. Cada salto a un minuto lo marca en amarillo durante unos segundos, y un botón te devuelve a la pestaña de la que venías. Con **A−** y **A+**, junto a las pestañas, se cambia el tamaño del texto, y la app lo recuerda.
+- **Fuente**: la transcripción con su guía (la frase de 10 segundos y las palabras clave) y un buscador que no distingue acentos. Cada salto a un minuto lo marca en lima durante unos segundos, y un botón te devuelve a la pestaña de la que venías. Con **A−** y **A+**, junto a las pestañas, se cambia el tamaño del texto, y la app lo recuerda.
 - **Resumen**: lo descrito en el apartado anterior, con una caja para preguntar siempre a mano.
 - **Conversar**: preguntas a la IA sobre la reunión. Responde solo con lo que hay en la transcripción y cada dato lleva un número: al pulsarlo se ve la cita y se va a ese minuto. Una respuesta se puede guardar como nota o copiar, y la conversación queda guardada hasta que la borres.
 - **Studio**: materiales que prepara la IA y que se quedan en el cuaderno. **Mapa mental** (ver el apartado siguiente), **Presentación** (diapositivas que pasan solas, sin audio), **Infografía** (la reunión en una página, con las cifras en grande, las ideas clave, el plan paso a paso y el siguiente paso; se puede descargar como imagen PNG), **Informe** para quien no estuvo, **Tarjetas** de pregunta y respuesta, **Cuestionario** con explicación de cada respuesta, **Preguntas frecuentes** y **Glosario** (que avisa de las palabras que Whisper parece haber entendido mal). También puedes escribir tus propias notas.
@@ -186,7 +184,7 @@ La barra lateral se puede plegar para dejar más sitio.
 
 El mapa mental no se hace solo al resumir: lo dibuja la IA a partir del resumen la primera vez que pulsas **Mapa mental** en Studio, y se abre en cuanto está (suele tardar unos segundos). Después aparece en la lista de Studio y se abre al momento. Se parece al de Gemini Notebook:
 
-- Un árbol que crece de izquierda a derecha: el tema de la reunión en lila, las ramas en azul y lo que cuelga de ellas en verde.
+- Un árbol que crece de izquierda a derecha: el tema de la reunión y las ramas en azul, y lo que cuelga de ellas en lima.
 - El botón redondo junto a cada tema lo pliega o lo despliega. Plegado, muestra cuántos temas tiene dentro. Al abrirlo se ven la raíz, sus ramas y lo que cuelga de ellas; lo más profundo empieza plegado.
 - Al pulsar un tema, la IA te cuenta en **Conversar** qué se dijo de él en la reunión.
 - Botones a la izquierda: **Desplegar todo**, **Plegar todo**, acercar, alejar, **Ver el mapa entero** y **Descargar como imagen** (un PNG del mapa tal como lo tengas, con lo plegado plegado).
@@ -197,7 +195,6 @@ El mapa mental no se hace solo al resumir: lo dibuja la IA a partir del resumen 
 ### Seguimiento de tareas
 
 - **Tareas pendientes**, en la barra lateral: las de todas las reuniones, con un aviso suave para las que llevan más de 2 semanas sin moverse. Puedes ver solo las tuyas (las de tu nombre en **Soy**) y marcarlas como hechas desde ahí.
-- Al preparar una reunión nueva, si escribes en **Serie** el nombre de una que ya existe, verás **lo que quedó pendiente la última vez** y podrás marcar lo que ya esté hecho.
 
 ## Babel y Claude
 

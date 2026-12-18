@@ -7,11 +7,11 @@ import { JumpToButton } from '../jump-to-button';
 // Tiempo por diapositiva al reproducir: lo justo para leerla con calma
 const SECONDS_PER_SLIDE = 9;
 const GLOWS = [
-  ['var(--color-violeta)', 'var(--color-magenta)'],
-  ['var(--color-coral)', 'var(--color-sol)'],
-  ['var(--color-magenta)', 'var(--color-cielo)'],
-  ['var(--color-cielo)', 'var(--color-menta)'],
-  ['var(--color-sol)', 'var(--color-magenta)'],
+  ['var(--color-acento-600)', 'var(--color-acento-800)'],
+  ['var(--color-lima-300)', 'var(--color-lima-500)'],
+  ['var(--color-acento-800)', 'var(--color-acento-400)'],
+  ['var(--color-lima-400)', 'var(--color-acento-600)'],
+  ['var(--color-acento-400)', 'var(--color-lima-300)'],
 ] as const;
 
 interface SlidesViewProps {
@@ -185,7 +185,7 @@ export function SlidesView({ title, content, onJumpTo }: SlidesViewProps) {
               onClick={() => go(index)}
               aria-label={`Diapositiva ${index + 1}: ${item.titulo}`}
               aria-current={index === position ? 'step' : undefined}
-              className={`block h-2 w-full rounded-full transition-colors ${index === position ? 'bg-violeta' : index < position ? 'bg-violeta/35' : 'bg-slate-200 hover:bg-slate-300'}`}
+              className={`block h-2 w-full rounded-full transition-colors ${index === position ? 'bg-acento-600' : index < position ? 'bg-acento-600/35' : 'bg-slate-200 hover:bg-slate-300'}`}
             />
           </li>
         ))}

@@ -4,7 +4,7 @@ import { gsap, prefersReducedMotion, useGsap } from '../../motion';
 import { CheckIcon, CloseIcon, RestartIcon } from '../icons';
 import { JumpToButton } from '../jump-to-button';
 
-const SPARK_COLORS = ['var(--color-coral)', 'var(--color-sol)', 'var(--color-magenta)', 'var(--color-violeta)', 'var(--color-cielo)'];
+const SPARK_COLORS = ['var(--color-lima-300)', 'var(--color-acento-400)', 'var(--color-lima-500)', 'var(--color-acento-600)', 'var(--color-acento-800)'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 interface QuizViewProps {
@@ -47,7 +47,7 @@ export function QuizView({ content, onJumpTo }: QuizViewProps) {
               <li key={index} className="flex items-start gap-3 rounded-2xl bg-white p-3 ring-1 ring-slate-200">
                 <span
                   className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${
-                    right ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                    right ? 'bg-lima-100 text-lima-800' : 'bg-alerta-100 text-alerta-700'
                   }`}
                 >
                   {right ? <CheckIcon className="size-4" /> : <CloseIcon className="size-4" />}
@@ -82,18 +82,18 @@ export function QuizView({ content, onJumpTo }: QuizViewProps) {
               className={`h-1.5 flex-1 rounded-full transition-colors ${
                 state === null || state === undefined
                   ? index === position
-                    ? 'bg-magenta/50'
+                    ? 'bg-acento-800/50'
                     : 'bg-slate-200'
                   : state === item.correcta
-                    ? 'bg-emerald-500'
-                    : 'bg-rose-400'
+                    ? 'bg-lima-400'
+                    : 'bg-alerta-400'
               }`}
             />
           );
         })}
       </div>
 
-      <p className="text-sm font-bold text-magenta">
+      <p className="text-sm font-bold text-acento-800">
         Pregunta {position + 1} de {total}
       </p>
       <h3 className="mt-2 font-display text-[clamp(1.35rem,3vw,1.9rem)] leading-tight font-semibold text-balance">
@@ -114,20 +114,20 @@ export function QuizView({ content, onJumpTo }: QuizViewProps) {
                 onClick={() => choose(index)}
                 className={`relative flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition ${
                   revealed && isRight
-                    ? 'bg-emerald-50 ring-2 ring-emerald-500'
+                    ? 'bg-lima-50 ring-2 ring-lima-400'
                     : revealed && isChosen
-                      ? 'bg-rose-50 ring-2 ring-rose-400'
+                      ? 'bg-alerta-50 ring-2 ring-alerta-400'
                       : revealed
                         ? 'bg-white opacity-60 ring-1 ring-slate-200'
-                        : 'bg-white ring-1 ring-slate-200 hover:-translate-y-0.5 hover:ring-magenta/60 hover:shadow-md'
+                        : 'bg-white ring-1 ring-slate-200 hover:-translate-y-0.5 hover:ring-acento-800/60 hover:shadow-md'
                 }`}
               >
                 <span
                   className={`flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                     revealed && isRight
-                      ? 'bg-emerald-500 text-white'
+                      ? 'bg-lima-400 text-slate-950'
                       : revealed && isChosen
-                        ? 'bg-rose-500 text-white'
+                        ? 'bg-alerta-500 text-white'
                         : 'bg-slate-100 text-slate-700'
                   }`}
                 >
@@ -216,9 +216,9 @@ function QuizResult({
       <svg viewBox="0 0 140 140" className="size-44" aria-hidden="true">
         <defs>
           <linearGradient id="anillo-cuestionario" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--color-sol)' }} />
-            <stop offset="50%" style={{ stopColor: 'var(--color-magenta)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--color-violeta)' }} />
+            <stop offset="0%" style={{ stopColor: 'var(--color-acento-400)' }} />
+            <stop offset="50%" style={{ stopColor: 'var(--color-acento-600)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--color-acento-800)' }} />
           </linearGradient>
         </defs>
         <circle cx="70" cy="70" r={radius} fill="none" stroke="var(--color-slate-200)" strokeWidth="12" />

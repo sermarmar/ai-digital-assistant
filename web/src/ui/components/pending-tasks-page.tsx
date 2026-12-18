@@ -72,14 +72,14 @@ export function PendingTasksPage({ onTasksChanged }: PendingTasksPageProps) {
               type="checkbox"
               checked={onlyMine}
               onChange={(event) => setOnlyMine(event.target.checked)}
-              className="size-4 accent-indigo-600"
+              className="size-4 accent-acento-600"
             />
             Solo las mías ({me})
           </label>
         )}
       </header>
 
-      {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {error && <p className="rounded-lg bg-alerta-50 p-3 text-sm text-alerta-800">{error}</p>}
       {!tasks && !error && (
         <p className="flex items-center gap-2 text-sm text-slate-500">
           <Spinner /> Cargando tareas…
@@ -92,11 +92,11 @@ export function PendingTasksPage({ onTasksChanged }: PendingTasksPageProps) {
       )}
 
       {stale.length > 0 && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-6">
-          <h3 className="font-semibold text-amber-900">
+        <section className="rounded-xl border border-lima-200 bg-lima-50/60 p-6">
+          <h3 className="font-semibold text-lima-950">
             {countLabel(stale.length, 'lleva', 'llevan')} más de {STALE_AFTER_DAYS / 7} semanas sin moverse
           </h3>
-          <p className="mt-1 text-sm text-amber-900/80">
+          <p className="mt-1 text-sm text-lima-950/80">
             No pasa nada, pero quizá toque repasarlas en la próxima reunión o darlas por cerradas.
           </p>
           <TaskList tasks={stale} onToggleDone={toggleDone} now={now} />
@@ -133,7 +133,7 @@ function TaskList({
               <button
                 type="button"
                 onClick={() => goTo({ page: 'meeting', meetingId: task.meeting.id })}
-                className="text-indigo-700 hover:underline"
+                className="text-acento-700 hover:underline"
               >
                 {task.meeting.title}
               </button>{' '}

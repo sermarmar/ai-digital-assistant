@@ -162,11 +162,10 @@ function Bars({ id, bars, step, width, className, glow = false }: BarsProps) {
     >
       <defs>
         <linearGradient id={id} x1="0" x2={width} y1="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" style={{ stopColor: 'var(--color-coral)' }} />
-          <stop offset="24%" style={{ stopColor: 'var(--color-sol)' }} />
-          <stop offset="50%" style={{ stopColor: 'var(--color-magenta)' }} />
-          <stop offset="76%" style={{ stopColor: 'var(--color-violeta)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--color-cielo)' }} />
+          <stop offset="0%" style={{ stopColor: 'var(--color-lima-500)' }} />
+          <stop offset="35%" style={{ stopColor: 'var(--color-lima-300)' }} />
+          <stop offset="70%" style={{ stopColor: 'var(--color-lima-400)' }} />
+          <stop offset="100%" style={{ stopColor: 'var(--color-lima-500)' }} />
         </linearGradient>
       </defs>
       {bars.map((bar, index) => {

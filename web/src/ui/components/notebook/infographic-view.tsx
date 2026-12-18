@@ -33,19 +33,19 @@ const ICONS: Record<InfographicIcon, ComponentType<SVGProps<SVGSVGElement>>> = {
   dinero: MoneyIcon,
 };
 
-// Cada cifra y cada bloque toma un tono del espectro, por orden. Sobre el sol, el icono va en tinta.
+// Cada cifra y cada bloque toma un tono de la paleta, por orden. Sobre los claros, el icono va en tinta.
 interface Hue {
   color: string;
   ink: string;
 }
 
 const HUES: [Hue, ...Hue[]] = [
-  { color: 'var(--color-violeta)', ink: 'white' },
-  { color: 'var(--color-magenta)', ink: 'white' },
-  { color: 'var(--color-coral)', ink: 'white' },
-  { color: 'var(--color-sol)', ink: 'var(--color-slate-950)' },
-  { color: 'var(--color-menta)', ink: 'white' },
-  { color: 'var(--color-cielo)', ink: 'white' },
+  { color: 'var(--color-acento-600)', ink: 'white' },
+  { color: 'var(--color-lima-300)', ink: 'var(--color-slate-950)' },
+  { color: 'var(--color-acento-800)', ink: 'white' },
+  { color: 'var(--color-lima-500)', ink: 'var(--color-slate-950)' },
+  { color: 'var(--color-slate-900)', ink: 'var(--color-lima-300)' },
+  { color: 'var(--color-acento-300)', ink: 'var(--color-slate-950)' },
 ];
 const hue = (index: number): Hue => HUES[index % HUES.length] ?? HUES[0];
 
@@ -122,7 +122,7 @@ export function InfographicView({ title, meetingTitle, meetingDate, content, onJ
   return (
     <div className="mx-auto max-w-[62rem]">
       <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
-        {exportError && <p className="text-sm text-rose-700">{exportError}</p>}
+        {exportError && <p className="text-sm text-alerta-700">{exportError}</p>}
         <button
           type="button"
           disabled={exporting}
@@ -137,18 +137,18 @@ export function InfographicView({ title, meetingTitle, meetingDate, content, onJ
       <article
         ref={posterRef}
         aria-label={`Infografía: ${title}`}
-        className="@container overflow-hidden rounded-[2rem] bg-white text-slate-900 shadow-xl shadow-indigo-950/10 ring-1 ring-slate-200"
+        className="@container overflow-hidden rounded-[2rem] bg-white text-slate-900 shadow-xl shadow-acento-950/10 ring-1 ring-slate-200"
       >
         <header className="relative isolate overflow-hidden bg-slate-950 px-[6%] pt-10 pb-12 text-white">
           <span
             data-glow
             aria-hidden="true"
-            className="absolute -top-1/2 -right-[10%] -z-10 size-[34rem] rounded-full bg-[radial-gradient(circle,var(--color-magenta),transparent_65%)] opacity-80 blur-2xl"
+            className="absolute -top-1/2 -right-[10%] -z-10 size-[34rem] rounded-full bg-[radial-gradient(circle,var(--color-acento-800),transparent_65%)] opacity-80 blur-2xl"
           />
           <span
             data-glow
             aria-hidden="true"
-            className="absolute -bottom-2/3 left-[20%] -z-10 size-[30rem] rounded-full bg-[radial-gradient(circle,var(--color-violeta),transparent_65%)] opacity-90 blur-2xl"
+            className="absolute -bottom-2/3 left-[20%] -z-10 size-[30rem] rounded-full bg-[radial-gradient(circle,var(--color-acento-600),transparent_65%)] opacity-90 blur-2xl"
           />
           <div data-head className="max-w-[44rem]">
             <p className="text-sm font-semibold text-white/65">
@@ -257,7 +257,7 @@ export function InfographicView({ title, meetingTitle, meetingDate, content, onJ
 
         {content.cita && (
           <figure data-closing className="px-[6%] py-10">
-            <span aria-hidden="true" className="block font-display text-7xl leading-[0.6] font-bold text-magenta">
+            <span aria-hidden="true" className="block font-display text-7xl leading-[0.6] font-bold text-acento-800">
               “
             </span>
             <blockquote className="mt-2 max-w-[46rem] font-display text-[clamp(1.35rem,2.8cqw,1.9rem)] leading-snug font-medium text-slate-950">
@@ -276,7 +276,7 @@ export function InfographicView({ title, meetingTitle, meetingDate, content, onJ
 
         <footer data-closing className="relative flex items-center gap-4 bg-slate-950 px-[6%] pt-8 pb-7 text-white">
           <span aria-hidden="true" className="bg-spectrum absolute inset-x-0 top-0 h-1.5" />
-          <span className="bg-spectrum flex size-12 shrink-0 items-center justify-center rounded-full shadow-lg shadow-magenta/30">
+          <span className="bg-spectrum flex size-12 shrink-0 items-center justify-center rounded-full shadow-lg shadow-acento-800/30">
             <ArrowRightIcon className="size-6" />
           </span>
           <div>

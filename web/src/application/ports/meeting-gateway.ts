@@ -11,8 +11,7 @@ import type {
 export interface MeetingGateway {
   list(): Promise<Meeting[]>;
   get(meetingId: string): Promise<MeetingDetail>;
-  /** series puede ir vacía si la reunión no sigue a ninguna otra. */
-  upload(title: string, series: string, audio: Blob, filename: string): Promise<Meeting>;
+  upload(title: string, audio: Blob, filename: string): Promise<Meeting>;
   /** Sigue con una reunión que se quedó a medias después de transcribir. */
   resume(meetingId: string): Promise<Meeting>;
   delete(meetingId: string): Promise<void>;

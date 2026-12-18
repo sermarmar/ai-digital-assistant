@@ -17,7 +17,7 @@ export function JumpToButton({ minute, onJumpTo }: JumpToButtonProps) {
       type="button"
       title="Ir a este momento de la transcripción"
       onClick={() => onJumpTo(seconds)}
-      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700 tabular-nums ring-1 ring-indigo-100 transition hover:bg-indigo-100 hover:ring-indigo-300"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-acento-50 px-2 py-0.5 text-xs font-bold text-acento-700 tabular-nums ring-1 ring-acento-100 transition hover:bg-acento-100 hover:ring-acento-300"
     >
       <span aria-hidden="true" className="text-[0.7em]">▶</span>
       {formatClock(seconds)}

@@ -40,7 +40,7 @@ export function KeyMomentsTimeline({ moments, durationSeconds, onJumpTo }: KeyMo
               aria-label={`Momento ${index + 1}, ${formatClock(point.seconds)}: ${point.texto}`}
               onClick={() => onJumpTo?.(point.seconds)}
               style={{ left: `${(point.seconds / total) * 100}%` }}
-              className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white ring-2 ring-white hover:bg-indigo-800 disabled:cursor-default"
+              className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-acento-600 text-xs font-semibold text-white ring-2 ring-white hover:bg-acento-800 disabled:cursor-default"
             >
               {index + 1}
             </button>
@@ -61,7 +61,7 @@ export function KeyMomentsTimeline({ moments, durationSeconds, onJumpTo }: KeyMo
               onClick={() => onJumpTo?.(point.seconds)}
               className="flex w-full items-start gap-3 rounded-lg px-2 py-1.5 text-left text-sm enabled:hover:bg-slate-50"
             >
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-800">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-acento-100 text-xs font-semibold text-acento-800">
                 {index + 1}
               </span>
               <span className="shrink-0 text-xs leading-5 font-bold text-slate-400 tabular-nums">

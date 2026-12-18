@@ -4,9 +4,9 @@ import { couldHaveBeenAnEmail, meetingStats } from '../../domain/meeting-stats';
 
 // El semáforo lleva siempre icono y texto: el color solo no basta (daltonismo, impresión en blanco y negro)
 const TRAFFIC_LIGHT: Record<TrafficLight['estado'], { label: string; icon: string; className: string }> = {
-  verde: { label: 'Todo bien', icon: '✓', className: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
-  amarillo: { label: 'Atención', icon: '!', className: 'bg-amber-50 text-amber-900 ring-amber-200' },
-  rojo: { label: 'Bloqueado', icon: '✕', className: 'bg-rose-50 text-rose-800 ring-rose-200' },
+  verde: { label: 'Todo bien', icon: '✓', className: 'bg-lima-200 text-lima-950 ring-lima-400' },
+  amarillo: { label: 'Atención', icon: '!', className: 'bg-alerta-50 text-alerta-800 ring-alerta-200' },
+  rojo: { label: 'Bloqueado', icon: '✕', className: 'bg-alerta-600 text-white ring-alerta-700' },
 };
 
 interface MeetingHeadlineProps {
@@ -48,7 +48,7 @@ export function MeetingHeadline({ meeting, summary }: MeetingHeadlineProps) {
             {stats.blockerCount !== null && <StatTile label="Bloqueos" value={stats.blockerCount} />}
           </dl>
           {stats.durationSeconds !== null && couldHaveBeenAnEmail(stats) && (
-            <p className="mt-3 flex items-start gap-2 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">
+            <p className="mt-3 flex items-start gap-2 rounded-lg bg-acento-50 px-3 py-2 text-sm text-acento-900">
               <span aria-hidden="true">✉</span>
               <span>
                 <strong className="font-semibold">Esta reunión podría haber sido un correo:</strong>{' '}

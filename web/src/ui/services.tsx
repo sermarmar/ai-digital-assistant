@@ -7,7 +7,6 @@ import type { CreateMindmap } from '../application/use-cases/create-mindmap';
 import type { ExportImage } from '../application/use-cases/export-image';
 import type { ExportMeeting } from '../application/use-cases/export-meeting';
 import type { FollowLiveCaptions } from '../application/use-cases/follow-live-captions';
-import type { GetLastPending } from '../application/use-cases/get-last-pending';
 import type { GetMeeting } from '../application/use-cases/get-meeting';
 import type { GetSummaryInTone } from '../application/use-cases/get-summary-in-tone';
 import type { ListMeetings } from '../application/use-cases/list-meetings';
@@ -34,7 +33,6 @@ export interface AppServices {
   rememberPerson: RememberPerson;
   setTaskStatus: SetTaskStatus;
   listPendingTasks: ListPendingTasks;
-  getLastPending: GetLastPending;
   askMeeting: AskMeeting;
   createStudioItem: CreateStudioItem;
   saveNote: SaveNote;

@@ -4,14 +4,14 @@ import { CardsIcon, FaqIcon, GlossaryIcon, InfographicIcon, MindmapIcon, NoteIco
 
 export interface KindInfo {
   label: string;
-  /** Qué es, en una frase, para el botón de Studio. */
-  hint: string;
-  /** Su tono del espectro (variable CSS). */
+  /** Su tono de la paleta (variable CSS). */
   color: string;
-  /** Fondo del icono, si no es el tono (la infografía lleva el espectro entero). */
+  /** Fondo del icono, si no es el tono (la infografía lleva el degradado de la marca). */
   badge?: string;
   /** Color del icono encima de ese tono, para que se distinga. */
   ink: string;
+  /** Color de su nombre y de su icono sobre blanco, si el tono es demasiado claro para leerse. */
+  text?: string;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   /** Lo que se ve mientras la IA lo escribe. */
   creating: string;
@@ -20,14 +20,14 @@ export interface KindInfo {
 /** El mapa mental no es un material del cuaderno (se guarda con la reunión), pero se crea igual, desde Studio. */
 export const MINDMAP_INFO: KindInfo = {
   label: 'Mapa mental',
-  hint: 'Los temas de la reunión en un árbol que se despliega',
-  color: 'var(--color-menta)',
-  ink: 'white',
+  color: 'var(--color-lima-400)',
+  ink: 'var(--color-slate-950)',
+  text: 'var(--color-lima-800)',
   Icon: MindmapIcon,
   creating: 'Dibujando el mapa mental',
 };
 
-/** El icono de un material sobre su color, como en los botones de Studio. */
+/** El icono de un material sobre su color, como en la lista del cuaderno. */
 export function InfoBadge({ info }: { info: KindInfo }) {
   return (
     <span
@@ -43,64 +43,60 @@ export function InfoBadge({ info }: { info: KindInfo }) {
 export const KIND_INFO: Record<NotebookItemKind, KindInfo> = {
   presentacion: {
     label: 'Presentación',
-    hint: 'La reunión en diapositivas que pasan solas',
-    color: 'var(--color-violeta)',
+    color: 'var(--color-acento-600)',
     ink: 'white',
     Icon: SlidesIcon,
     creating: 'Preparando las diapositivas',
   },
   infografia: {
     label: 'Infografía',
-    hint: 'La reunión en una página, de un vistazo',
-    color: 'var(--color-indigo-400)',
+    color: 'var(--color-acento-400)',
     badge: 'var(--spectrum)',
     ink: 'white',
+    text: 'var(--color-acento-500)',
     Icon: InfographicIcon,
     creating: 'Diseñando la infografía',
   },
   informe: {
     label: 'Informe',
-    hint: 'Un documento para quien no estuvo',
-    color: 'var(--color-cielo)',
+    color: 'var(--color-acento-800)',
     ink: 'white',
     Icon: ReportIcon,
     creating: 'Escribiendo el informe',
   },
   fichas: {
     label: 'Tarjetas',
-    hint: 'Pregunta delante, respuesta detrás',
-    color: 'var(--color-sol)',
-    ink: 'var(--color-slate-900)',
+    color: 'var(--color-lima-300)',
+    ink: 'var(--color-slate-950)',
+    text: 'var(--color-lima-800)',
     Icon: CardsIcon,
     creating: 'Haciendo las tarjetas',
   },
   cuestionario: {
     label: 'Cuestionario',
-    hint: 'Comprueba si te ha quedado claro',
-    color: 'var(--color-magenta)',
-    ink: 'white',
+    color: 'var(--color-acento-950)',
+    ink: 'var(--color-lima-300)',
     Icon: QuizIcon,
     creating: 'Pensando las preguntas',
   },
   faq: {
     label: 'Preguntas frecuentes',
-    hint: 'Lo que preguntarías si no la oíste bien',
-    color: 'var(--color-menta)',
-    ink: 'white',
+    color: 'var(--color-lima-500)',
+    ink: 'var(--color-slate-950)',
+    text: 'var(--color-lima-800)',
     Icon: FaqIcon,
     creating: 'Reuniendo las preguntas',
   },
   glosario: {
     label: 'Glosario',
-    hint: 'Siglas, nombres y términos que salen',
-    color: 'var(--color-coral)',
-    ink: 'white',
+    color: 'var(--color-acento-300)',
+    ink: 'var(--color-slate-950)',
+    text: 'var(--color-acento-700)',
     Icon: GlossaryIcon,
     creating: 'Buscando los términos',
   },
   nota: {
     label: 'Nota',
-    hint: 'Una respuesta guardada o un texto tuyo',
     color: 'var(--color-slate-600)',
     ink: 'white',
     Icon: NoteIcon,

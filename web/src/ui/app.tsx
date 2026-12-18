@@ -20,7 +20,7 @@ export function App() {
   return (
     <div className="flex h-screen">
       {collapsed ? (
-        <aside className="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-indigo-100 bg-indigo-50/60 py-4">
+        <aside className="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-acento-100 bg-acento-50/60 py-4">
           <BrandMark />
           <button
             type="button"
@@ -37,7 +37,7 @@ export function App() {
             onClick={() => goTo({ page: 'new' })}
             aria-label="Nueva reunión"
             title={recording ? LOCKED_HINT : 'Nueva reunión'}
-            className="bg-spectrum rounded-xl p-2.5 text-white shadow-md shadow-magenta/25 disabled:opacity-50"
+            className="bg-spectrum rounded-xl p-2.5 text-white shadow-md shadow-acento-800/25 disabled:opacity-50"
           >
             <PlusIcon />
           </button>
@@ -47,13 +47,13 @@ export function App() {
             onClick={() => goTo({ page: 'pending' })}
             aria-label="Tareas pendientes"
             title={recording ? LOCKED_HINT : 'Tareas pendientes'}
-            className={`rounded-xl p-2.5 disabled:opacity-50 ${route.page === 'pending' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-white'}`}
+            className={`rounded-xl p-2.5 disabled:opacity-50 ${route.page === 'pending' ? 'bg-white text-acento-700 shadow-sm' : 'text-slate-600 hover:bg-white'}`}
           >
             <TasksIcon />
           </button>
         </aside>
       ) : (
-        <aside className="flex w-72 shrink-0 flex-col border-r border-indigo-100 bg-indigo-50/60">
+        <aside className="flex w-72 shrink-0 flex-col border-r border-acento-100 bg-acento-50/60">
           <div className="flex items-center gap-3 px-4 pt-5 pb-5">
             <BrandMark />
             <div className="min-w-0 flex-1">
@@ -75,7 +75,7 @@ export function App() {
               type="button"
               disabled={recording}
               onClick={() => goTo({ page: 'new' })}
-              className="bg-spectrum flex w-full items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-bold text-white shadow-md shadow-magenta/25 transition hover:shadow-lg hover:shadow-magenta/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-spectrum flex w-full items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-bold text-white shadow-md shadow-acento-800/25 transition hover:shadow-lg hover:shadow-acento-800/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <PlusIcon className="size-4" />
               Nueva reunión
@@ -108,17 +108,15 @@ export function App() {
   );
 }
 
-// La marca: una huella de voz pequeña con los colores del espectro
+// La marca: una huella de voz pequeña en lima, el color de la voz
 function BrandMark() {
   const bars = [0.45, 0.8, 1, 0.6, 0.85, 0.4];
   return (
     <svg viewBox="0 0 36 36" className="size-9 shrink-0" role="img" aria-label="Asistente de reuniones">
       <defs>
         <linearGradient id="marca-espectro" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" style={{ stopColor: 'var(--color-coral)' }} />
-          <stop offset="35%" style={{ stopColor: 'var(--color-magenta)' }} />
-          <stop offset="70%" style={{ stopColor: 'var(--color-violeta)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--color-cielo)' }} />
+          <stop offset="0%" style={{ stopColor: 'var(--color-lima-200)' }} />
+          <stop offset="100%" style={{ stopColor: 'var(--color-lima-400)' }} />
         </linearGradient>
       </defs>
       <rect width="36" height="36" rx="11" fill="var(--color-slate-950)" />

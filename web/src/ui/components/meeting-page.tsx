@@ -125,7 +125,7 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
   }
 
   if (loadError) {
-    return <div className="mx-auto max-w-4xl p-8 text-rose-700">{loadError}</div>;
+    return <div className="mx-auto max-w-4xl p-8 text-alerta-700">{loadError}</div>;
   }
   if (!meeting) {
     return (
@@ -186,7 +186,7 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
             <button
               type="button"
               onClick={() => void handleDelete()}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-alerta-700 ring-1 ring-alerta-200 hover:bg-alerta-50"
             >
               <TrashIcon className="size-4" />
               Eliminar
@@ -199,7 +199,7 @@ export function MeetingPage({ meetingId, onMeetingsChanged }: MeetingPageProps) 
           {(meeting.errorMessage || canResume(meeting)) && (
             <ProblemNotice meeting={meeting} resuming={resuming} onResume={() => void handleResume()} />
           )}
-          {actionError && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{actionError}</p>}
+          {actionError && <p className="rounded-xl bg-alerta-50 p-3 text-sm text-alerta-800">{actionError}</p>}
         </div>
       </header>
 
@@ -229,7 +229,7 @@ function ExportMenu({ onExport }: { onExport: (format: ExportFormat) => void }) 
         Descargar
         <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" />
       </summary>
-      <ul className="absolute right-0 z-30 mt-2 w-48 rounded-2xl bg-white p-1.5 shadow-xl shadow-indigo-950/10 ring-1 ring-slate-200">
+      <ul className="absolute right-0 z-30 mt-2 w-48 rounded-2xl bg-white p-1.5 shadow-xl shadow-acento-950/10 ring-1 ring-slate-200">
         {options.map((option) => (
           <li key={option.format}>
             <button
@@ -261,8 +261,8 @@ function ProcessingSteps({ status }: { status: 'transcribiendo' | 'resumiendo' }
       <ol className="space-y-3">
         {steps.map((step, index) => (
           <li key={step.key} className="flex items-center gap-3 text-sm">
-            {index < currentIndex && <span className="text-emerald-600">✓</span>}
-            {index === currentIndex && <Spinner className="size-4 text-indigo-600" />}
+            {index < currentIndex && <span className="text-lima-700">✓</span>}
+            {index === currentIndex && <Spinner className="size-4 text-acento-600" />}
             {index > currentIndex && <span className="size-4 rounded-full border-2 border-slate-200" />}
             <span className={index === currentIndex ? 'font-semibold text-slate-900' : 'text-slate-500'}>{step.label}</span>
           </li>
@@ -292,7 +292,7 @@ function ProblemNotice({
   return (
     <div
       className={`rounded-xl border p-4 text-sm ${
-        failed ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-amber-200 bg-amber-50 text-amber-900'
+        failed ? 'border-alerta-200 bg-alerta-50 text-alerta-900' : 'border-lima-200 bg-lima-50 text-lima-950'
       }`}
     >
       {meeting.errorMessage && <p>{meeting.errorMessage}</p>}
@@ -300,7 +300,7 @@ function ProblemNotice({
       {resumable && (
         <div
           className={`mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3 ${
-            failed ? 'border-rose-200' : 'border-amber-200'
+            failed ? 'border-alerta-200' : 'border-lima-200'
           }`}
         >
           <p className="max-w-xl">
@@ -310,7 +310,7 @@ function ProblemNotice({
             type="button"
             disabled={resuming}
             onClick={onResume}
-            className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-acento-600 px-4 py-2 text-sm font-semibold text-white hover:bg-acento-700 disabled:opacity-50"
           >
             {resuming && <Spinner />}
             Continuar

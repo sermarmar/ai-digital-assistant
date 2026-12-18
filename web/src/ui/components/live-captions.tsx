@@ -5,10 +5,10 @@ import { useServices } from '../services';
 import { ChevronDownIcon } from './icons';
 import { TextSizeControl } from './text-size-control';
 
-// El espectro que fluye arriba mientras se escucha: empieza y acaba en coral para que el bucle no se note
+// La franja que fluye arriba mientras se escucha, en lima (el color de la voz): empieza y acaba en el mismo tono para que el bucle no se note
 const SPECTRUM_FLOW: CSSProperties = {
   backgroundImage:
-    'linear-gradient(90deg, var(--color-coral), var(--color-sol), var(--color-magenta), var(--color-violeta), var(--color-cielo), var(--color-coral))',
+    'linear-gradient(90deg, var(--color-lima-300), var(--color-lima-500), var(--color-lima-200), var(--color-lima-400), var(--color-lima-300))',
   backgroundSize: '200% 100%',
 };
 
@@ -64,7 +64,7 @@ export function LiveCaptionsBox({ captions }: { captions: LiveCaptions }) {
       ref={rootRef}
       aria-label={live ? 'Subtítulos en directo' : 'Subtítulos de la grabación'}
       style={{ '--text-scale': textScale } as CSSProperties}
-      className="overflow-hidden rounded-[1.75rem] bg-slate-950 text-white shadow-lg shadow-indigo-950/25 ring-1 ring-white/10"
+      className="overflow-hidden rounded-[1.75rem] bg-slate-950 text-white shadow-lg shadow-acento-950/25 ring-1 ring-white/10"
     >
       <div data-spectrum aria-hidden="true" className="h-1.5" style={SPECTRUM_FLOW} />
 
@@ -72,8 +72,8 @@ export function LiveCaptionsBox({ captions }: { captions: LiveCaptions }) {
         <h4 className="flex items-center gap-2.5 font-display text-lg font-semibold">
           {live && (
             <span aria-hidden="true" className="relative flex size-2.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-coral opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-coral" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-lima-300 opacity-75" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-lima-300" />
             </span>
           )}
           {live ? 'Subtítulos en directo' : 'Subtítulos de la grabación'}
@@ -133,9 +133,9 @@ export function LiveCaptionsBox({ captions }: { captions: LiveCaptions }) {
       </div>
 
       <div className="space-y-1 border-t border-white/10 px-5 py-3 text-sm sm:px-7">
-        {problem && <p className="font-semibold text-sol">{problem}</p>}
+        {problem && <p className="font-semibold text-lima-300">{problem}</p>}
         {!problem && lagging && (
-          <p className="font-semibold text-sol">Van con algo de retraso: el ordenador está ocupado transcribiendo.</p>
+          <p className="font-semibold text-lima-300">Van con algo de retraso: el ordenador está ocupado transcribiendo.</p>
         )}
         <p className="text-white/60">
           {live && <>Lo <mark className="rounded bg-marcador px-1 text-slate-950">resaltado</mark> se está transcribiendo y puede cambiar. </>}

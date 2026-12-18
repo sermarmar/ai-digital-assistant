@@ -109,7 +109,7 @@ function TopicList({ topics, onJumpTo }: { topics: Topic[]; onJumpTo?: (seconds:
             </div>
             {seconds !== null && longest > 0 && (
               <div className="mt-1 h-2 rounded-full bg-slate-100" title={formatShortDuration(seconds)}>
-                <div className="h-2 rounded-full bg-indigo-500" style={{ width: `${(seconds / longest) * 100}%` }} />
+                <div className="h-2 rounded-full bg-acento-500" style={{ width: `${(seconds / longest) * 100}%` }} />
               </div>
             )}
           </li>

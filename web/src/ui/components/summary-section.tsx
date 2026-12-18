@@ -69,7 +69,7 @@ export function SummarySection({ meetingId, summary }: SummarySectionProps) {
               disabled={loadingTone !== null}
               onClick={() => void chooseTone(option.tone)}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium disabled:cursor-wait ${
-                tone === option.tone ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                tone === option.tone ? 'bg-acento-600 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               {loadingTone === option.tone && <Spinner className="size-3.5" />}
@@ -89,13 +89,13 @@ export function SummarySection({ meetingId, summary }: SummarySectionProps) {
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="mt-2 text-sm font-medium text-indigo-700 hover:underline"
+          className="mt-2 text-sm font-medium text-acento-700 hover:underline"
         >
           {expanded ? 'Leer menos' : 'Leer entero'}
         </button>
       )}
       {loadingTone && <p className="mt-2 text-xs text-slate-500">La IA está reescribiendo el resumen…</p>}
-      {error && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {error && <p className="mt-3 rounded-lg bg-alerta-50 p-3 text-sm text-alerta-800">{error}</p>}
     </section>
   );
 }

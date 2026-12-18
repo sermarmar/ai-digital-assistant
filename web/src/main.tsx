@@ -9,7 +9,6 @@ import { CreateMindmap } from './application/use-cases/create-mindmap';
 import { ExportImage } from './application/use-cases/export-image';
 import { ExportMeeting } from './application/use-cases/export-meeting';
 import { FollowLiveCaptions } from './application/use-cases/follow-live-captions';
-import { GetLastPending } from './application/use-cases/get-last-pending';
 import { GetMeeting } from './application/use-cases/get-meeting';
 import { GetSummaryInTone } from './application/use-cases/get-summary-in-tone';
 import { ListMeetings } from './application/use-cases/list-meetings';
@@ -56,7 +55,6 @@ const services: AppServices = {
   rememberPerson: new RememberPerson(personStore),
   setTaskStatus: new SetTaskStatus(gateway),
   listPendingTasks: new ListPendingTasks(gateway),
-  getLastPending: new GetLastPending(gateway),
   askMeeting: new AskMeeting(notebookGateway),
   createStudioItem: new CreateStudioItem(notebookGateway),
   saveNote: new SaveNote(notebookGateway),

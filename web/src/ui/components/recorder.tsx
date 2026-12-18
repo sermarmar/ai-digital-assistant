@@ -17,14 +17,11 @@ type Phase =
   | { name: 'uploading'; audio: Blob; url: string; durationSeconds: number };
 
 interface RecorderProps {
-  enabled: boolean;
-  /** Serie de la reunión; puede ir vacía. */
-  series: string;
   onUploaded: (meeting: Meeting) => void;
   onRecordingChange: (recording: boolean) => void;
 }
 
-export function Recorder({ enabled, series, onUploaded, onRecordingChange }: RecorderProps) {
+export function Recorder({ onUploaded, onRecordingChange }: RecorderProps) {
   const { startRecording, uploadMeeting, followLiveCaptions } = useServices();
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const [includeMicrophone, setIncludeMicrophone] = useState(true);
@@ -118,7 +115,7 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
     setError(null);
     setPhase({ ...phase, name: 'uploading' });
     try {
-      onUploaded(await uploadMeeting.execute(title, series, phase.audio, 'grabacion.webm'));
+      onUploaded(await uploadMeeting.execute(title, phase.audio, 'grabacion.webm'));
     } catch (uploadError) {
       setPhase({ ...phase, name: 'recorded' });
       setError(errorMessage(uploadError));
@@ -140,7 +137,7 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
               type="checkbox"
               checked={includeMicrophone}
               onChange={(event) => setIncludeMicrophone(event.target.checked)}
-              className="size-4 accent-indigo-600"
+              className="size-4 accent-acento-600"
             />
             Grabar también mi micrófono
           </label>
@@ -149,43 +146,42 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
               type="checkbox"
               checked={showCaptions}
               onChange={(event) => setShowCaptions(event.target.checked)}
-              className="size-4 accent-indigo-600"
+              className="size-4 accent-acento-600"
             />
             Ver subtítulos en directo mientras grabo
           </label>
           <div className="flex items-center gap-3">
             <button
               type="button"
-              disabled={!enabled || phase.name === 'starting'}
+              disabled={phase.name === 'starting'}
               onClick={() => void start()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-lima-300 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-lima-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {phase.name === 'starting' ? <Spinner /> : <span className="size-2.5 rounded-full bg-white" />}
+              {phase.name === 'starting' ? <Spinner /> : <span className="size-2.5 rounded-full bg-slate-950" />}
               Empezar a grabar
             </button>
-            {!enabled && <span className="text-sm text-slate-500">Marca antes la casilla de consentimiento.</span>}
           </div>
         </>
       )}
 
       {(phase.name === 'recording' || phase.name === 'stopping') && (
-        <div className="flex flex-wrap items-center gap-4 rounded-lg bg-rose-50 p-4">
-          <span className="flex items-center gap-2 font-medium text-rose-700">
-            <span className="size-3 animate-pulse rounded-full bg-rose-600" />
+        <div className="flex flex-wrap items-center gap-4 rounded-lg bg-slate-950 p-4">
+          <span className="flex items-center gap-2 font-medium text-lima-300">
+            <span className="size-3 animate-pulse rounded-full bg-lima-300" />
             Grabando
           </span>
-          <span className="font-display text-2xl font-semibold text-slate-900 tabular-nums">{formatClock(elapsedSeconds)}</span>
+          <span className="font-display text-2xl font-semibold text-white tabular-nums">{formatClock(elapsedSeconds)}</span>
           <button
             type="button"
             disabled={phase.name === 'stopping'}
             onClick={() => void stop()}
-            className="ml-auto inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+            className="ml-auto inline-flex items-center gap-2 rounded-lg bg-lima-300 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-lima-200 disabled:opacity-50"
           >
             {phase.name === 'stopping' && <Spinner />}
             Detener
           </button>
           {phase.name === 'recording' && includeMicrophone && !phase.hasMicrophone && (
-            <p className="w-full text-sm text-amber-800">
+            <p className="w-full text-sm text-lima-200">
               No se ha podido usar el micrófono: solo se graba el audio compartido.
             </p>
           )}
@@ -207,7 +203,7 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
               placeholder="Si lo dejas vacío, la IA le pondrá uno al resumir"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-acento-500 focus:outline-none"
             />
           </label>
           <div className="flex flex-wrap gap-3">
@@ -215,7 +211,7 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
               type="button"
               disabled={phase.name === 'uploading'}
               onClick={() => void upload()}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-acento-600 px-4 py-2 text-sm font-medium text-white hover:bg-acento-700 disabled:opacity-50"
             >
               {phase.name === 'uploading' && <Spinner />}
               Procesar reunión
@@ -239,7 +235,7 @@ export function Recorder({ enabled, series, onUploaded, onRecordingChange }: Rec
         </div>
       )}
 
-      {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {error && <p className="rounded-lg bg-alerta-50 p-3 text-sm text-alerta-800">{error}</p>}
     </div>
   );
 }

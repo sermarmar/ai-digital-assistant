@@ -95,7 +95,7 @@ export function MeetingNotebook({ meeting, renderSummary, onMeetingChanged }: Me
     <button
       type="button"
       onClick={() => show(returnTab)}
-      className="inline-flex items-center gap-1 rounded-full bg-indigo-600 py-1.5 pr-4 pl-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+      className="inline-flex items-center gap-1 rounded-full bg-acento-600 py-1.5 pr-4 pl-2.5 text-sm font-semibold text-white shadow-sm hover:bg-acento-700"
     >
       <ChevronLeftIcon className="size-4" />
       Volver a {returnLabel}
@@ -219,7 +219,7 @@ export function MeetingNotebook({ meeting, renderSummary, onMeetingChanged }: Me
 }
 
 const PANEL =
-  'flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-sm shadow-indigo-950/[0.04] ring-1 ring-slate-200/80';
+  'flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-sm shadow-acento-950/[0.04] ring-1 ring-slate-200/80';
 
 function TabPanel({ tab, active, children }: { tab: Tab; active: Tab; children: ReactNode }) {
   const visible = tab === active;

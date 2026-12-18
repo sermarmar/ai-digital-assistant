@@ -58,14 +58,14 @@ export function MindmapViewer({ open, diagram, meetingTitle, creating, error, on
       {shown && (
         <div
           ref={panelRef}
-          className="flex h-full flex-col overflow-hidden bg-white sm:rounded-[2rem] sm:shadow-2xl sm:shadow-indigo-950/30"
+          className="flex h-full flex-col overflow-hidden bg-white sm:rounded-[2rem] sm:shadow-2xl sm:shadow-acento-950/30"
         >
           <header className="flex items-start gap-3 border-b border-slate-200 px-4 py-3 sm:px-7 sm:py-4">
             <span className="max-sm:hidden">
               <InfoBadge info={MINDMAP_INFO} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-emerald-700">{MINDMAP_INFO.label}</p>
+              <p className="text-sm font-bold text-lima-800">{MINDMAP_INFO.label}</p>
               <h2 className="font-display text-xl leading-tight font-semibold text-balance sm:text-2xl">{root?.label ?? meetingTitle}</h2>
               <p className="mt-0.5 text-sm text-slate-500 max-sm:hidden">
                 Pulsa un tema para preguntarle a la IA por él. El número de cada círculo dice cuántos temas hay dentro.
@@ -94,7 +94,7 @@ export function MindmapViewer({ open, diagram, meetingTitle, creating, error, on
           </header>
 
           {error && (
-            <p role="alert" className="border-b border-rose-200 bg-rose-50 px-7 py-2.5 text-sm text-rose-900">
+            <p role="alert" className="border-b border-alerta-200 bg-alerta-50 px-7 py-2.5 text-sm text-alerta-900">
               {error}
             </p>
           )}

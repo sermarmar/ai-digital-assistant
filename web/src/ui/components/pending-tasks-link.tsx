@@ -39,7 +39,7 @@ export function PendingTasksLink({ selected, refreshKey, disabled }: PendingTask
       title={disabled ? 'Termina la grabación antes de cambiar de pantalla' : undefined}
       onClick={() => goTo({ page: 'pending' })}
       className={`w-full rounded-xl px-3 py-2 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
-        selected ? 'bg-white shadow-sm ring-1 ring-indigo-200' : 'hover:bg-white/70'
+        selected ? 'bg-white shadow-sm ring-1 ring-acento-200' : 'hover:bg-white/70'
       }`}
     >
       <span className="flex items-center justify-between gap-2">
@@ -51,7 +51,7 @@ export function PendingTasksLink({ selected, refreshKey, disabled }: PendingTask
         )}
       </span>
       {counts && counts.stale > 0 && (
-        <span className="mt-0.5 block text-xs text-amber-700">
+        <span className="mt-0.5 block text-xs text-lima-800">
           {countLabel(counts.stale, 'lleva', 'llevan')} más de {STALE_AFTER_DAYS / 7} semanas sin moverse
         </span>
       )}

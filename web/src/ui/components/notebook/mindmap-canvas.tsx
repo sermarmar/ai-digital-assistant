@@ -26,7 +26,7 @@ const PAN_STEP = 80;
 const DRAG_THRESHOLD = 4;
 /** Plegar, desplegar y mover la vista van al mismo ritmo, para que el nodo pulsado se quede quieto. */
 const MOVE = { duration: 0.5, ease: 'power3.out' };
-const EDGE_COLOR = 'color-mix(in oklab, var(--color-violeta) 40%, white)';
+const EDGE_COLOR = 'color-mix(in oklab, var(--color-acento-600) 40%, white)';
 /** Lo que ocupan los botones de la izquierda: al encajar el mapa, empieza a su derecha. */
 const TOOLBAR_SPACE = 60;
 
@@ -373,7 +373,7 @@ export function MindmapCanvas({ root, onAsk, onDownload }: MindmapCanvasProps) {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
-      className={`relative h-full min-h-[24rem] touch-none overflow-hidden bg-slate-50 bg-[radial-gradient(circle,var(--color-slate-200)_1.2px,transparent_1.3px)] [background-size:22px_22px] outline-none select-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-inset ${
+      className={`relative h-full min-h-[24rem] touch-none overflow-hidden bg-slate-50 bg-[radial-gradient(circle,var(--color-slate-200)_1.2px,transparent_1.3px)] [background-size:22px_22px] outline-none select-none focus-visible:ring-2 focus-visible:ring-acento-400 focus-visible:ring-inset ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -464,7 +464,7 @@ export function MindmapCanvas({ root, onAsk, onDownload }: MindmapCanvasProps) {
       </div>
 
       {downloadError && (
-        <p role="alert" className="absolute top-4 left-20 max-w-sm rounded-2xl bg-rose-50 px-3 py-2 text-sm text-rose-900 ring-1 ring-rose-200">
+        <p role="alert" className="absolute top-4 left-20 max-w-sm rounded-2xl bg-alerta-50 px-3 py-2 text-sm text-alerta-900 ring-1 ring-alerta-200">
           {downloadError}
         </p>
       )}
@@ -496,7 +496,7 @@ interface NodeChipProps {
   onFocus?: () => void;
 }
 
-// Los colores van por nivel, como en Notebook (raíz lila, ramas azules y hojas verdes), salvo en
+// Los colores van por nivel, como en Notebook (raíz y ramas en tinta azul, hojas en lima), salvo en
 // la rama de tareas, donde cada persona lleva el suyo
 function NodeChip({ node, measureId, onAsk, onFocus }: NodeChipProps) {
   const className = `block w-max max-w-[17rem] rounded-xl border text-left leading-snug text-pretty ${
@@ -518,7 +518,7 @@ function NodeChip({ node, measureId, onAsk, onFocus }: NodeChipProps) {
       onClick={onAsk}
       onFocus={onFocus}
       title={measureId ? undefined : `Preguntar a la IA sobre «${node.label}»`}
-      className={`${className} cursor-pointer shadow-sm shadow-indigo-950/5 transition-shadow hover:shadow-md hover:shadow-indigo-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500`}
+      className={`${className} cursor-pointer shadow-sm shadow-acento-950/5 transition-shadow hover:shadow-md hover:shadow-acento-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento-500`}
       style={nodeColors(node)}
     >
       {node.label}
@@ -534,7 +534,7 @@ function nodeColors(node: MindmapNode): CSSProperties {
       ? { background: fill, borderColor: stroke, borderWidth: 2 }
       : { background: fill, borderColor: `color-mix(in oklab, ${stroke} 45%, white)` };
   }
-  const tone = node.depth === 0 ? 'var(--color-violeta)' : node.depth === 1 ? 'var(--color-cielo)' : 'var(--color-menta)';
+  const tone = node.depth === 0 ? 'var(--color-acento-600)' : node.depth === 1 ? 'var(--color-acento-400)' : 'var(--color-lima-500)';
   return {
     background: `color-mix(in oklab, ${tone} ${node.depth === 0 ? 22 : 16}%, white)`,
     borderColor: `color-mix(in oklab, ${tone} 42%, white)`,
@@ -563,7 +563,7 @@ function ToggleButton({
       aria-label={expanded ? `Plegar «${node.label}»` : `Desplegar «${node.label}», ${count} ${count === 1 ? 'tema' : 'temas'}`}
       title={expanded ? 'Plegar' : 'Desplegar'}
       onClick={onToggle}
-      className="absolute flex cursor-pointer items-center justify-center rounded-full bg-white text-[11px] font-bold text-slate-600 tabular-nums shadow-sm ring-1 ring-slate-300 transition hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+      className="absolute flex cursor-pointer items-center justify-center rounded-full bg-white text-[11px] font-bold text-slate-600 tabular-nums shadow-sm ring-1 ring-slate-300 transition hover:bg-acento-50 hover:text-acento-700 hover:ring-acento-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento-500"
       style={{ left: width + toggleGap, top: (height - toggleSize) / 2, width: toggleSize, height: toggleSize }}
     >
       {expanded ? <ChevronLeftIcon className="size-3.5" /> : count}
@@ -572,7 +572,7 @@ function ToggleButton({
 }
 
 function ToolGroup({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col rounded-full bg-white p-1 shadow-md shadow-indigo-950/10 ring-1 ring-slate-200">{children}</div>;
+  return <div className="flex flex-col rounded-full bg-white p-1 shadow-md shadow-acento-950/10 ring-1 ring-slate-200">{children}</div>;
 }
 
 function ToolButton({

@@ -15,8 +15,8 @@ import { JumpToButton } from './jump-to-button';
 
 // La prioridad va siempre escrita; el color solo ayuda a verla de un vistazo
 const PRIORITY_STYLES: Record<TaskPriority, string> = {
-  alta: 'bg-rose-50 text-rose-700',
-  media: 'bg-amber-50 text-amber-800',
+  alta: 'bg-alerta-50 text-alerta-700',
+  media: 'bg-lima-50 text-lima-900',
   baja: 'bg-slate-100 text-slate-600',
 };
 
@@ -57,7 +57,7 @@ export function TaskCards({ tasks, onJumpTo, onToggleDone }: TaskCardsProps) {
             <select
               value={me ?? ''}
               onChange={(event) => choose(event.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800 focus:border-acento-500 focus:outline-none"
             >
               <option value="">— elige tu nombre —</option>
               {options.map((name) => (
@@ -92,7 +92,7 @@ export function TaskCards({ tasks, onJumpTo, onToggleDone }: TaskCardsProps) {
         <button
           type="button"
           onClick={() => setShowOthers(!showOthers)}
-          className="mt-3 text-sm font-medium text-indigo-700 hover:underline"
+          className="mt-3 text-sm font-medium text-acento-700 hover:underline"
         >
           {showOthers ? 'Ocultar las del resto' : `Ver las del resto (${others.length})`}
         </button>
@@ -148,7 +148,7 @@ function TaskCarousel({
                 {task.responsable ?? 'Sin responsable'}
               </span>
               {task.fechaLimite && (
-                <span className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-800">Para el {formatDay(task.fechaLimite)}</span>
+                <span className="rounded bg-acento-50 px-1.5 py-0.5 text-acento-800">Para el {formatDay(task.fechaLimite)}</span>
               )}
               <span className="ml-auto">
                 <DoneCheckbox task={task} onToggle={onToggleDone} />

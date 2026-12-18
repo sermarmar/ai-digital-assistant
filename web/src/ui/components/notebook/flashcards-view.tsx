@@ -86,7 +86,7 @@ export function FlashcardsView({ content, onJumpTo }: FlashcardsViewProps) {
         </span>
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
           <span
-            className="block h-full rounded-full bg-sol transition-[width] duration-500 ease-[var(--ease-radiant)]"
+            className="block h-full rounded-full bg-lima-500 transition-[width] duration-500 ease-[var(--ease-radiant)]"
             style={{ width: `${((position + 1) / total) * 100}%` }}
           />
         </span>
@@ -115,15 +115,15 @@ export function FlashcardsView({ content, onJumpTo }: FlashcardsViewProps) {
           }}
           className="relative grid aspect-[3/2] w-full cursor-pointer transform-3d"
         >
-          <div className="absolute inset-0 flex flex-col justify-between rounded-[2rem] bg-gradient-to-br from-sol via-amber-300 to-coral p-7 shadow-xl shadow-amber-700/20 backface-hidden sm:p-9">
+          <div className="absolute inset-0 flex flex-col justify-between rounded-[2rem] bg-gradient-to-br from-lima-200 via-lima-300 to-lima-400 p-7 shadow-xl shadow-lima-800/20 backface-hidden sm:p-9">
             <span className="text-sm font-bold text-slate-900/60">Pregunta</span>
             <p className="font-display text-[clamp(1.4rem,3.4vw,2.2rem)] leading-tight font-semibold text-balance text-slate-950">
               {card.anverso}
             </p>
             <span className="text-sm font-semibold text-slate-900/60">Pulsa para darle la vuelta</span>
           </div>
-          <div className="absolute inset-0 flex rotate-y-180 flex-col justify-between rounded-[2rem] bg-white p-7 shadow-xl shadow-indigo-900/10 ring-1 ring-slate-200 backface-hidden sm:p-9">
-            <span className="text-sm font-bold text-amber-700">Respuesta</span>
+          <div className="absolute inset-0 flex rotate-y-180 flex-col justify-between rounded-[2rem] bg-white p-7 shadow-xl shadow-acento-900/10 ring-1 ring-slate-200 backface-hidden sm:p-9">
+            <span className="text-sm font-bold text-lima-800">Respuesta</span>
             <p className="text-[clamp(1.1rem,2.4vw,1.45rem)] leading-snug text-pretty text-slate-900">{card.reverso}</p>
             <span onClick={(event) => event.stopPropagation()}>
               <JumpToButton minute={card.minuto} onJumpTo={onJumpTo} />

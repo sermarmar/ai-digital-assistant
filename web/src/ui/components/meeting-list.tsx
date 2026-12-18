@@ -44,7 +44,7 @@ export function MeetingList({ selectedId, refreshKey, disabled }: MeetingListPro
     };
   }, [listMeetings, refreshKey]);
 
-  if (error) return <p className="px-4 text-sm text-rose-700">{error}</p>;
+  if (error) return <p className="px-4 text-sm text-alerta-700">{error}</p>;
   if (!meetings) return <p className="px-4 text-sm text-slate-500">Cargando…</p>;
   if (meetings.length === 0) return <p className="px-4 text-sm text-slate-500">Todavía no hay reuniones.</p>;
 
@@ -58,7 +58,7 @@ export function MeetingList({ selectedId, refreshKey, disabled }: MeetingListPro
             title={disabled ? 'Termina la grabación antes de cambiar de pantalla' : undefined}
             onClick={() => goTo({ page: 'meeting', meetingId: meeting.id })}
             className={`w-full rounded-xl px-3 py-2 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
-              meeting.id === selectedId ? 'bg-white shadow-sm ring-1 ring-indigo-200' : 'hover:bg-white/70'
+              meeting.id === selectedId ? 'bg-white shadow-sm ring-1 ring-acento-200' : 'hover:bg-white/70'
             }`}
           >
             <div className="flex items-start justify-between gap-2">

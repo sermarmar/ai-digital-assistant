@@ -66,7 +66,7 @@ export function SourcePanel({ transcript, summary, focus, tools }: SourcePanelPr
   }, [currentMatch]);
 
   const search = (
-    <label className="sticky top-0 z-10 -mx-1 mb-3 flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-2 text-slate-500 ring-1 ring-slate-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-400 @4xl:static @4xl:mx-0">
+    <label className="sticky top-0 z-10 -mx-1 mb-3 flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-2 text-slate-500 ring-1 ring-slate-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-acento-400 @4xl:static @4xl:mx-0">
       <SearchIcon className="size-4 shrink-0" />
       <span className="sr-only">Buscar en la transcripción</span>
       <input
@@ -117,7 +117,7 @@ export function SourcePanel({ transcript, summary, focus, tools }: SourcePanelPr
                   key={segment.startSeconds}
                   data-index={index}
                   className={`marker-sweep flex gap-3 rounded-lg py-1 ${
-                    index === currentMatch ? 'bg-indigo-50 ring-1 ring-indigo-200' : ''
+                    index === currentMatch ? 'bg-acento-50 ring-1 ring-acento-200' : ''
                   }`}
                 >
                   <span className="w-[3.2em] shrink-0 pt-[0.22em] text-[0.75em] font-bold text-slate-400 tabular-nums">
@@ -146,12 +146,12 @@ export function SourcePanel({ transcript, summary, focus, tools }: SourcePanelPr
 function SourceGuide({ summary }: { summary: Summary }) {
   const [open, setOpen] = useState(true);
   return (
-    <section className="mb-4 rounded-3xl bg-gradient-to-br from-indigo-50 via-white to-amber-50/60 p-4 ring-1 ring-indigo-100">
+    <section className="mb-4 rounded-3xl bg-gradient-to-br from-acento-50 via-white to-lima-50/60 p-4 ring-1 ring-acento-100">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-2 text-left text-sm font-bold text-indigo-800"
+        className="flex w-full items-center justify-between gap-2 text-left text-sm font-bold text-acento-800"
       >
         Guía de la fuente
         <ChevronDownIcon className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />

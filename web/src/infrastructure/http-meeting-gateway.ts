@@ -35,11 +35,10 @@ export class HttpMeetingGateway implements MeetingGateway {
     };
   }
 
-  async upload(title: string, series: string, audio: Blob, filename: string): Promise<Meeting> {
-    // El título y la serie van antes que el audio: api los necesita antes de que llegue el archivo
+  async upload(title: string, audio: Blob, filename: string): Promise<Meeting> {
+    // El título va antes que el audio: api lo necesita antes de que llegue el archivo
     const form = new FormData();
     form.append('title', title);
-    if (series) form.append('series', series);
     form.append('audio', audio, filename);
     return withDate(await request<MeetingJson>('/meetings', { method: 'POST', body: form }));
   }

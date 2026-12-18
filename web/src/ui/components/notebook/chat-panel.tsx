@@ -103,13 +103,13 @@ export function ChatPanel({ meetingId, chat, suggestions, onJumpTo, onNoteSaved 
               </>
             )}
             {error && (
-              <div role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-rose-200">
+              <div role="alert" className="rounded-2xl bg-alerta-50 p-4 text-sm text-alerta-900 ring-1 ring-alerta-200">
                 <p>{error}</p>
                 {failedQuestion && (
                   <button
                     type="button"
                     onClick={() => void ask(failedQuestion)}
-                    className="mt-2 font-bold text-rose-800 underline underline-offset-2"
+                    className="mt-2 font-bold text-alerta-800 underline underline-offset-2"
                   >
                     Volver a preguntar
                   </button>
@@ -165,7 +165,7 @@ export function SuggestionChips({
           key={suggestion}
           type="button"
           onClick={() => onAsk(suggestion)}
-          className={`rounded-2xl bg-white text-left text-slate-800 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:ring-indigo-300 ${
+          className={`rounded-2xl bg-white text-left text-slate-800 ring-1 ring-slate-200 transition hover:bg-acento-50 hover:ring-acento-300 ${
             compact ? 'shrink-0 px-3 py-1.5 text-sm' : 'px-4 py-3'
           }`}
         >
@@ -179,7 +179,7 @@ export function SuggestionChips({
 function Question({ text }: { text: string }) {
   return (
     <div data-question className="flex justify-end">
-      <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-indigo-600 px-4 py-2.5 whitespace-pre-line text-white">
+      <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-acento-600 px-4 py-2.5 whitespace-pre-line text-white">
         {text}
       </p>
     </div>
@@ -239,7 +239,7 @@ function Answer({ meetingId, answer, question, fresh, onJumpTo, onNoteSaved }: A
             onClick={() => void handleSave()}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 disabled:opacity-70 disabled:hover:bg-transparent"
           >
-            {saved ? <CheckIcon className="size-4 text-emerald-600" /> : <PinIcon className="size-4" />}
+            {saved ? <CheckIcon className="size-4 text-lima-700" /> : <PinIcon className="size-4" />}
             {saved ? 'Guardada en Studio' : saving ? 'Guardando…' : 'Guardar en nota'}
           </button>
           <button
@@ -247,11 +247,11 @@ function Answer({ meetingId, answer, question, fresh, onJumpTo, onNoteSaved }: A
             onClick={() => void handleCopy()}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100"
           >
-            {copied ? <CheckIcon className="size-4 text-emerald-600" /> : <CopyIcon className="size-4" />}
+            {copied ? <CheckIcon className="size-4 text-lima-700" /> : <CopyIcon className="size-4" />}
             {copied ? 'Copiada' : 'Copiar'}
           </button>
         </div>
-        {actionError && <p className="mt-2 text-sm text-rose-700">{actionError}</p>}
+        {actionError && <p className="mt-2 text-sm text-alerta-700">{actionError}</p>}
       </div>
     </article>
   );
@@ -277,9 +277,9 @@ function Thinking() {
   return (
     <div ref={ref} role="status" className="flex items-center gap-3 text-slate-500">
       <span className="flex gap-1.5" aria-hidden="true">
-        <span data-dot className="size-2.5 rounded-full bg-coral" />
-        <span data-dot className="size-2.5 rounded-full bg-magenta" />
-        <span data-dot className="size-2.5 rounded-full bg-cielo" />
+        <span data-dot className="size-2.5 rounded-full bg-acento-400" />
+        <span data-dot className="size-2.5 rounded-full bg-acento-600" />
+        <span data-dot className="size-2.5 rounded-full bg-acento-800" />
       </span>
       <span className="text-sm">Leyendo la transcripción…</span>
     </div>
@@ -317,7 +317,7 @@ export function QuestionComposer({ busy, onAsk, placeholder = 'Pregunta sobre la
   return (
     <form
       onSubmit={submit}
-      className="flex items-end gap-2 rounded-[1.75rem] bg-white p-2 pl-5 shadow-lg shadow-indigo-900/5 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-indigo-400"
+      className="flex items-end gap-2 rounded-[1.75rem] bg-white p-2 pl-5 shadow-lg shadow-acento-900/5 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-acento-400"
     >
       <label className="sr-only" htmlFor={inputId}>
         Pregunta sobre la reunión
@@ -338,7 +338,7 @@ export function QuestionComposer({ busy, onAsk, placeholder = 'Pregunta sobre la
         type="submit"
         disabled={!text.trim() || busy}
         aria-label="Enviar pregunta"
-        className="bg-spectrum flex size-11 shrink-0 items-center justify-center rounded-full text-white shadow-md shadow-magenta/30 transition hover:scale-105 disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:hover:scale-100"
+        className="bg-spectrum flex size-11 shrink-0 items-center justify-center rounded-full text-white shadow-md shadow-acento-800/30 transition hover:scale-105 disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:hover:scale-100"
       >
         <SendIcon className="size-5" strokeWidth={2.4} />
       </button>

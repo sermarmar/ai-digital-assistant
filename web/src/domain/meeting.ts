@@ -164,15 +164,6 @@ export function segmentIndexAt(segments: TranscriptSegment[], seconds: number): 
   return index;
 }
 
-/** Las series que ya existen, sin repetir (sin distinguir mayúsculas) y por orden alfabético. */
-export function seriesNames(meetings: Meeting[]): string[] {
-  const byKey = new Map<string, string>();
-  for (const { series } of meetings) {
-    if (series && !byKey.has(series.toLowerCase())) byKey.set(series.toLowerCase(), series);
-  }
-  return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'es'));
-}
-
 export function isProcessing(status: MeetingStatus): status is 'transcribiendo' | 'resumiendo' {
   return status === 'transcribiendo' || status === 'resumiendo';
 }

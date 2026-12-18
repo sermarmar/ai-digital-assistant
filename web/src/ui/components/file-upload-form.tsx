@@ -6,13 +6,10 @@ import { useServices } from '../services';
 import { Spinner } from './spinner';
 
 interface FileUploadFormProps {
-  enabled: boolean;
-  /** Serie de la reunión; puede ir vacía. */
-  series: string;
   onUploaded: (meeting: Meeting) => void;
 }
 
-export function FileUploadForm({ enabled, series, onUploaded }: FileUploadFormProps) {
+export function FileUploadForm({ onUploaded }: FileUploadFormProps) {
   const { uploadMeeting } = useServices();
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
@@ -26,7 +23,7 @@ export function FileUploadForm({ enabled, series, onUploaded }: FileUploadFormPr
     setUploading(true);
     try {
       // Sin título, la IA le pone uno al terminar el resumen
-      onUploaded(await uploadMeeting.execute(title, series, file, file.name));
+      onUploaded(await uploadMeeting.execute(title, file, file.name));
     } catch (uploadError) {
       setError(errorMessage(uploadError));
       setUploading(false);
@@ -50,20 +47,19 @@ export function FileUploadForm({ enabled, series, onUploaded }: FileUploadFormPr
         placeholder="Título (opcional: si lo dejas vacío, lo pone la IA)"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-acento-500 focus:outline-none"
       />
       <div className="flex items-center gap-3">
         <button
           type="submit"
-          disabled={!enabled || !file || uploading}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={!file || uploading}
+          className="inline-flex items-center gap-2 rounded-lg bg-acento-600 px-4 py-2 text-sm font-medium text-white hover:bg-acento-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {uploading && <Spinner />}
           Subir y procesar
         </button>
-        {!enabled && <span className="text-sm text-slate-500">Marca antes la casilla de consentimiento.</span>}
       </div>
-      {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {error && <p className="rounded-lg bg-alerta-50 p-3 text-sm text-alerta-800">{error}</p>}
     </form>
   );
 }

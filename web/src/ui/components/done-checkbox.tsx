@@ -33,7 +33,7 @@ export function DoneCheckbox({ task, onToggle, compact = false }: DoneCheckboxPr
         disabled={busy}
         onChange={() => void toggle()}
         aria-label={`Hecha: ${task.descripcion}`}
-        className="size-4 cursor-pointer accent-emerald-600 disabled:cursor-wait"
+        className="size-4 cursor-pointer accent-lima-700 disabled:cursor-wait"
       />
       {!compact && (done ? 'Hecha' : 'Marcar hecha')}
     </label>

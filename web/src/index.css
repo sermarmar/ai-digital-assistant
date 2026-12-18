@@ -4,60 +4,91 @@
 
 /*
   Dirección visual: la voz convertida en luz. Quien usa la app sigue las reuniones leyendo,
-  así que el sonido se ve: una huella de voz con el espectro como firma, y todo lo demás
+  así que el sonido se ve: una huella de voz en lima como firma, y todo lo demás
   tranquilo y muy legible (Atkinson Hyperlegible está pensada para leer con facilidad).
 */
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Neutros con un punto de ciruela: sustituyen al gris pizarra en toda la app */
-  --color-slate-50: #faf9ff;
-  --color-slate-100: #f3f1fa;
-  --color-slate-200: #e6e2f3;
-  --color-slate-300: #d0cae3;
-  --color-slate-400: #a69fc0;
-  --color-slate-500: #776f95;
-  --color-slate-600: #5b5478;
-  --color-slate-700: #453e61;
-  --color-slate-800: #2f2949;
-  --color-slate-900: #1e1636;
-  --color-slate-950: #130e25;
+  /*
+    Paleta «cuaderno y marcador»: lo que se hace en una reunión es tomar notas y subrayar lo importante.
+    Ningún color más: se quitan los de Tailwind para que no se cuele otro.
+    - base, papel #eff3f8: el fondo de la página, blanco azulado de libreta.
+    - slate, grafito: el texto, los bordes y las superficies oscuras.
+    - acento, tinta azul #1f53b8 (acento-600): acciones, enlaces y foco.
+    - lima, marcador #c8ff22 (lima-300): el único color llamativo. La voz (grabar, subtítulos,
+      huella, logo), el resaltado y lo que está bien.
+    - alerta, lápiz rojo #d42b21 (alerta-600): solo errores, bloqueos, vencidas y borrar.
+    Escalas en OKLCH. El lima solo se lee como texto sobre blanco del 700 en adelante; los tonos
+    claros van de fondo, con grafito encima.
+  */
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-base: #eff3f8;
 
-  /* Violeta eléctrico para las acciones: sustituye al índigo */
-  --color-indigo-50: #f4f1ff;
-  --color-indigo-100: #ebe5ff;
-  --color-indigo-200: #d6cbff;
-  --color-indigo-300: #b8a3ff;
-  --color-indigo-400: #9473ff;
-  --color-indigo-500: #7549ff;
-  --color-indigo-600: #5b2eff;
-  --color-indigo-700: #4b1fe3;
-  --color-indigo-800: #3d19b6;
-  --color-indigo-900: #32188e;
-  --color-indigo-950: #1f0f5e;
+  /* Grafito: gris con un punto de la tinta */
+  --color-slate-50: #f9fafd;
+  --color-slate-100: #f0f2f7;
+  --color-slate-200: #e0e4eb;
+  --color-slate-300: #cdd2db;
+  --color-slate-400: #9ba2ae;
+  --color-slate-500: #6d7583;
+  --color-slate-600: #505867;
+  --color-slate-700: #3c4453;
+  --color-slate-800: #262e3d;
+  --color-slate-900: #131c2b;
+  --color-slate-950: #060d1a;
 
-  /* El espectro, la firma de la app: cada material de Studio lleva uno de estos tonos */
-  --color-coral: #ff6b4a;
-  --color-sol: #ffb11f;
-  --color-magenta: #ec3d9b;
-  --color-violeta: #5b2eff;
-  --color-cielo: #2f86ff;
-  --color-menta: #12b39b;
-  --color-marcador: #ffe36e;
+  /* Tinta azul de bolígrafo */
+  --color-acento-50: #f0f5ff;
+  --color-acento-100: #e0eafc;
+  --color-acento-200: #c3d7fb;
+  --color-acento-300: #9abbf7;
+  --color-acento-400: #6997ec;
+  --color-acento-500: #3b6fd4;
+  --color-acento-600: #1f53b8;
+  --color-acento-700: #14429d;
+  --color-acento-800: #103580;
+  --color-acento-900: #102c65;
+  --color-acento-950: #081c41;
+
+  /* Lápiz rojo de corregir */
+  --color-alerta-50: #fef3f1;
+  --color-alerta-100: #fee5e0;
+  --color-alerta-200: #fdccc4;
+  --color-alerta-300: #fca89b;
+  --color-alerta-400: #f27868;
+  --color-alerta-500: #e34d3e;
+  --color-alerta-600: #d42b21;
+  --color-alerta-700: #b61c15;
+  --color-alerta-800: #941711;
+  --color-alerta-900: #741912;
+  --color-alerta-950: #49110c;
+
+  /* Marcador lima */
+  --color-lima-50: #f7ffe9;
+  --color-lima-100: #ebffc9;
+  --color-lima-200: #dcff98;
+  --color-lima-300: #c8ff22;
+  --color-lima-400: #b8ec05;
+  --color-lima-500: #a3d20b;
+  --color-lima-600: #7aab02;
+  --color-lima-700: #5c8104;
+  --color-lima-800: #476500;
+  --color-lima-900: #395301;
+  --color-lima-950: #1f2f01;
+
+  /* El marcador: lo que se está transcribiendo, las citas, la búsqueda y la selección */
+  --color-marcador: var(--color-lima-300);
 
   --ease-radiant: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --spectrum: linear-gradient(
-    90deg,
-    var(--color-coral),
-    var(--color-sol) 24%,
-    var(--color-magenta) 50%,
-    var(--color-violeta) 76%,
-    var(--color-cielo)
-  );
+  /* El degradado de la marca, solo con la tinta: mezclado con el lima se ensucia a mitad */
+  --spectrum: linear-gradient(90deg, var(--color-acento-400), var(--color-acento-600) 55%, var(--color-acento-800));
   /* Escala del texto de lectura (transcripción, chat y materiales); la cambia el lector */
   --text-scale: 1;
 }
@@ -68,14 +99,14 @@ html {
 }
 
 body {
-  background-color: var(--color-slate-50);
+  background-color: var(--color-base);
   color: var(--color-slate-900);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-indigo-500);
+  outline: 3px solid var(--color-acento-500);
   outline-offset: 2px;
 }
 
@@ -122,7 +153,7 @@ body {
   }
 }
 
-/* Borde que gira con los colores del espectro mientras la IA prepara algo */
+/* Borde que gira con los colores de la paleta mientras la IA prepara algo */
 @property --radiant-angle {
   syntax: "<angle>";
   initial-value: 0deg;
@@ -141,12 +172,11 @@ body {
     linear-gradient(var(--radiant-fill, white), var(--radiant-fill, white)) padding-box,
     conic-gradient(
         from var(--radiant-angle),
-        var(--color-coral),
-        var(--color-sol),
-        var(--color-magenta),
-        var(--color-violeta),
-        var(--color-cielo),
-        var(--color-coral)
+        var(--color-acento-600),
+        var(--color-acento-300),
+        var(--color-lima-300),
+        var(--color-acento-300),
+        var(--color-acento-600)
       )
       border-box;
   animation: radiant-spin 2.4s linear infinite;

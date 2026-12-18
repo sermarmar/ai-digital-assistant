@@ -31,13 +31,13 @@ export function TaskRow({ task, onToggleDone, now, children }: TaskRowProps) {
           </span>
           {task.fechaLimite && (
             <span
-              className={`rounded px-1.5 py-0.5 ${overdue ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-800'}`}
+              className={`rounded px-1.5 py-0.5 ${overdue ? 'bg-alerta-600 text-white' : 'bg-acento-50 text-acento-800'}`}
             >
               {overdue ? `Venció el ${formatDay(task.fechaLimite)}` : `Para el ${formatDay(task.fechaLimite)}`}
             </span>
           )}
           {task.prioridad === 'alta' && !done && (
-            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700">Prioridad alta</span>
+            <span className="rounded bg-alerta-50 px-1.5 py-0.5 text-alerta-700">Prioridad alta</span>
           )}
           {children}
         </div>
